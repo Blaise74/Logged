@@ -1,0 +1,127 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import Svg, { Circle, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
+import { C } from '@/constants/palette';
+import { fastAscents } from '@/lib/dive-math';
+import type { Sample } from '@/lib/types';
+
+const H = 220, PAD_T = 10, PAD_B = 8;
+
+/** Depth profile with temperature, fast-ascent marks and a replay marker you can play or tap to move. */
+export function ProfileChart({ samples }: { samples: Sample[] }) {
+  const [w, setW] = useState(0);
+  const [t, setT] = useState<number | null>(null);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const end = samples.length ? samples[samples.length - 1].t : 1;
+  const max = Math.max(5, Math.ceil((Math.max(...samples.map((s) => s.depth), 0) + 2) / 5) * 5);
+
+  const X = (s: number) => (s / end) * w;
+  const Y = (d: number) => PAD_T + (d / max) * (H - PAD_T - PAD_B);
+  const temps = samples.filter((s) => s.temp !== undefined);
+  const tMin = Math.min(...temps.map((s) => s.temp as number)), tMax = Math.max(...temps.map((s) => s.temp as number));
+  const TY = (c: number) => H - PAD_B - 6 - ((c - tMin) / Math.max(1, tMax - tMin)) * 50;
+
+  const { line, area, tempLine, warn } = useMemo(() => {
+    if (!w || !samples.length) return { line: '', area: '', tempLine: '', warn: [] as string[] };
+    const line = samples.map((s, i) => `${i ? 'L' : 'M'}${X(s.t).toFixed(1)} ${Y(s.depth).toFixed(1)}`).join(' ');
+    const tempLine = temps.map((s, i) => `${i ? 'L' : 'M'}${X(s.t).toFixed(1)} ${TY(s.temp as number).toFixed(1)}`).join(' ');
+    const warn = fastAscents(samples).map((a) => samples.filter((s) => s.t >= a.fromT && s.t <= a.toT)
+      .map((s, i) => `${i ? 'L' : 'M'}${X(s.t).toFixed(1)} ${Y(s.depth).toFixed(1)}`).join(' '));
+    return { line, area: `${line} L${w} ${PAD_T} L0 ${PAD_T} Z`, tempLine, warn };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [w, samples]);
+
+  useEffect(() => () => { if (timer.current) clearInterval(timer.current); }, []);
+
+  const at = useMemo(() => {
+    if (t === null || !samples.length) return null;
+    let i = 1;
+    while (i < samples.length - 1 && samples[i].t < t) i++;
+    const a = samples[i - 1], b = samples[i] ?? a;
+    const f = b.t === a.t ? 0 : (t - a.t) / (b.t - a.t);
+    const depth = a.depth + (b.depth - a.depth) * f;
+    const rate = b.t === a.t ? 0 : ((a.depth - b.depth) / (b.t - a.t)) * 60;
+    return { depth, temp: a.temp, rate };
+  }, [t, samples]);
+
+  const play = () => {
+    if (timer.current) clearInterval(timer.current);
+    const step = end / 200;
+    let cur = 0;
+    setT(0);
+    timer.current = setInterval(() => {
+      cur += step;
+      if (cur >= end) { setT(end); if (timer.current) clearInterval(timer.current); return; }
+      setT(cur);
+    }, 40);
+  };
+
+  const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+  return (
+    <View style={st.card}>
+      <View style={st.readout}>
+        <Read label="Depth" value={at ? `${at.depth.toFixed(1)} m` : '—'} />
+        <Read label="Time" value={t !== null ? mmss(t) : '—'} />
+        <Read label="Water" value={at?.temp !== undefined ? `${at.temp.toFixed(0)}°` : '—'} />
+        <Read label="Rate" value={at ? `${at.rate > 0 ? '↑' : at.rate < 0 ? '↓' : ''}${Math.abs(at.rate).toFixed(0)} m/min` : '—'}
+          warn={!!at && at.rate > 10} />
+      </View>
+      <Pressable onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}
+        onPress={(e) => { if (timer.current) clearInterval(timer.current); setT(Math.max(0, Math.min(end, (e.nativeEvent.locationX / w) * end))); }}
+        accessibilityLabel="Dive profile. Tap to see depth at a moment."
+        style={{ height: H }}>
+        {w > 0 && (
+          <Svg width={w} height={H}>
+            {[0.25, 0.5, 0.75, 1].map((f) => (
+              <Line key={f} x1={0} x2={w} y1={Y(max * f)} y2={Y(max * f)} stroke={C.line} strokeDasharray="3 4" />
+            ))}
+            {[0.5, 1].map((f) => (
+              <SvgText key={f} x={w - 4} y={Y(max * f) - 4} fontSize={11} fill={C.muted} textAnchor="end">{`${max * f} m`}</SvgText>
+            ))}
+            <Rect x={0} y={Y(3)} width={w} height={Y(6) - Y(3)} fill={C.coral} opacity={0.08} />
+            <Path d={area} fill={C.cyan} opacity={0.15} />
+            {tempLine ? <Path d={tempLine} stroke={C.sand} strokeWidth={1.5} strokeDasharray="2 3" fill="none" /> : null}
+            <Path d={line} stroke={C.cyan} strokeWidth={2.5} fill="none" strokeLinejoin="round" />
+            {warn.map((d, i) => <Path key={i} d={d} stroke={C.coral} strokeWidth={4} fill="none" strokeLinecap="round" />)}
+            {at && t !== null && (
+              <>
+                <Line x1={X(t)} x2={X(t)} y1={PAD_T} y2={H - PAD_B} stroke={C.text} opacity={0.35} />
+                <Circle cx={X(t)} cy={Y(at.depth)} r={9} fill={C.coral} opacity={0.25} />
+                <Circle cx={X(t)} cy={Y(at.depth)} r={5} fill={C.coral} stroke={C.bg} strokeWidth={2} />
+              </>
+            )}
+          </Svg>
+        )}
+      </Pressable>
+      <View style={st.row}>
+        <Pressable onPress={play} style={st.play} accessibilityRole="button" accessibilityLabel="Replay dive">
+          <Text style={st.playText}>▶  Replay</Text>
+        </Pressable>
+        <Text style={st.legend}>
+          <Text style={{ color: C.cyan }}>━</Text> depth   <Text style={{ color: C.sand }}>┅</Text> temp   <Text style={{ color: C.coral }}>━</Text> ascent over 10 m/min
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+function Read({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
+  return (
+    <View style={{ flex: 1 }}>
+      <Text style={st.readLabel}>{label}</Text>
+      <Text style={[st.readValue, warn && { color: C.coral }]} numberOfLines={1}>{value}</Text>
+    </View>
+  );
+}
+
+const st = StyleSheet.create({
+  card: { backgroundColor: '#0a2133', borderColor: C.line, borderWidth: 1, borderRadius: 20, padding: 12, gap: 8 },
+  readout: { flexDirection: 'row', gap: 6 },
+  readLabel: { color: C.muted, fontSize: 12 },
+  readValue: { color: C.text, fontSize: 18, fontWeight: '700' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  play: { backgroundColor: C.coral, borderRadius: 22, height: 44, paddingHorizontal: 16, justifyContent: 'center' },
+  playText: { color: C.bg, fontWeight: '700', fontSize: 15 },
+  legend: { color: C.muted, fontSize: 12, flex: 1 },
+});
