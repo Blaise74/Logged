@@ -336,7 +336,7 @@ async function fishId(env: Env, { body }: Authed) {
   const b = parse<{ image: string; mediaType?: string; region?: string }>(body);
   if (!b.image || b.image.length > 6_000_000) return fail(400, 'photo missing or too big');
   const mediaType = b.mediaType === 'image/png' ? 'image/png' : 'image/jpeg';
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+  const client = new Anthropic({ apiKey: (env.ANTHROPIC_API_KEY ?? '').trim() });
   const msg = await client.messages.create({
     model: env.FISH_MODEL || 'claude-opus-5-5',
     max_tokens: 2000,
