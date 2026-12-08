@@ -46,7 +46,7 @@ export default function CertsScreen() {
 
   const photo = async (camera: boolean) => {
     if (!edit) return;
-    const perm = camera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+    const perm = camera ? await ImagePicker.requestCameraPermissionsAsync() : { granted: true }; // The system photo picker needs no permission.
     if (!perm.granted) return;
     const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.7 };
     const res = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);

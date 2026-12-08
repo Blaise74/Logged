@@ -9,6 +9,9 @@ export const UPDATED = '8 December 2026';
 export const CONTACT = 'privacy@thefallguy.co.za'; // placeholder: confirm with the owner before store submission
 const contact = CONTACT ? `email ${CONTACT}` : 'use the support link on Logged’s App Store or Google Play page';
 
+/** Raise this when the terms, disclaimer or privacy policy change in a way people must agree to again. */
+export const AGREEMENT_VERSION = 1;
+
 export type LegalDoc = 'privacy' | 'terms' | 'disclaimer' | 'copyright';
 
 export const TITLES: Record<LegalDoc, string> = {
@@ -28,6 +31,8 @@ Your logbook lives on your phone. ${APP} has no account, no sign-in, no advertis
 ## What stays on your phone
 Everything you put into ${APP}: dives and their depth profiles, dive sites and their GPS positions, buddies, notes, species, gear, photos you add and voice notes you record. It is stored in the app’s private storage on your device. Your phone’s own backup (iCloud or Google) may include it, under Apple’s or Google’s terms.
 
+On iPhone, a short summary (your dive count, hours, last dive site and no-fly time) is shown in the Home Screen widget and the Lock Screen timer, and is sent to the Logged app on your paired Apple Watch. It goes from phone to watch directly through Apple’s WatchConnectivity and is not sent to us.
+
 ## When the app goes online
 Some features fetch information from other services. They see your phone’s internet address and the request, as any website would:
 - **Conditions forecast** (Plan tab): the position of the dive site you pick is sent to Open-Meteo (open-meteo.com) to get the weather and sea forecast.
@@ -36,16 +41,25 @@ Some features fetch information from other services. They see your phone’s int
 These services don’t receive your name, your dives or anything else from your logbook.
 
 ## Camera, photos and microphone
-${APP} uses the camera, your photo library or the microphone only when you tap a button to take a picture, add photos or record a voice note. Copies are kept inside the app. Nothing is uploaded.
+${APP} uses the camera, your photo library or the microphone only when you tap a button to take a picture, scan a buddy’s code, add photos, pick a background or record a voice note. Copies are kept inside the app. Nothing is uploaded.
 
 ## Location
 ${APP} doesn’t track or collect your location. Dive site positions come from your dive computer’s files or what you type in, and stay on your phone.
+
+## Buddy codes
+When you sign a buddy’s dive, ${APP} makes a QR code with the dive details, the name you entered and a signature. The secret half of your signing key stays in your phone’s Keychain or Keystore. The code goes only to the buddy whose phone scans it, never through us.
 
 ## Files you import and share
 When you import a file from a dive computer or another logbook, it is read on your phone. When you export or share a dive, you choose where it goes; that app’s or person’s own privacy terms then apply.
 
 ## Your rights
-Under POPIA and the GDPR you may ask what personal information we hold about you, and ask us to correct or delete it. Because we don’t hold your logbook, you control it directly: edit or delete dives in the app, or delete the app to remove everything. If you contact us, we use your message only to reply. You may also complain to South Africa’s Information Regulator (inforegulator.org.za) or your local data protection authority.
+Under POPIA and the GDPR you may ask what personal information we hold about you, and ask us to correct or delete it. Because we don’t hold your logbook, you control it directly: edit or delete dives in the app, use Settings › Delete all my data, or delete the app to remove everything. If you contact us, we use your message only to reply. You may also complain to South Africa’s Information Regulator (inforegulator.org.za) or your local data protection authority.
+
+## What we don’t do
+${APP} has no account, no advertising, no analytics or crash reporting, and no tracking across other apps or websites. We don’t sell or share personal information, and nothing is used to profile you.
+
+## Security
+Your logbook is protected by your phone’s own security: its passcode and storage encryption. Requests to the online services above use encrypted HTTPS connections.
 
 ## Children
 ${APP} is not aimed at children under 13 and we don’t knowingly collect their information.

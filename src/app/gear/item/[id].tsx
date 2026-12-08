@@ -64,7 +64,7 @@ export default function GearItemScreen() {
 
   const pickPhoto = async (camera: boolean) => {
     setProblem(null);
-    const perm = camera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+    const perm = camera ? await ImagePicker.requestCameraPermissionsAsync() : { granted: true }; // The system photo picker needs no permission.
     if (!perm.granted) {
       setProblem(camera ? 'Logged needs camera access to photograph gear. You can allow it in Settings.' : 'Logged needs photo access to pick a picture. You can allow it in Settings.');
       return;

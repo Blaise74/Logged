@@ -10,6 +10,8 @@ import { migrate } from '@/lib/db';
 import { DivesProvider } from '@/lib/use-dives';
 import { GearProvider } from '@/lib/use-gear';
 import { PlannedProvider } from '@/lib/use-planned';
+import { ResetBoundary } from '@/lib/reset';
+import { WelcomeGate } from '@/components/welcome-gate';
 
 const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: 'transparent', card: C.nav, text: C.text, primary: C.cyan, border: C.line } };
 
@@ -78,6 +80,7 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={theme}>
       <SQLiteProvider databaseName="logged.db" onInit={migrate}>
+        <ResetBoundary>
         <AppearanceProvider>
           <DivesProvider>
             <GearProvider>
@@ -85,12 +88,14 @@ export default function RootLayout() {
               <StatusBar style="light" />
               <View style={{ flex: 1 }}>
                 <AppStack />
+                <WelcomeGate />
                 <NightFilter />
               </View>
             </PlannedProvider>
             </GearProvider>
           </DivesProvider>
         </AppearanceProvider>
+        </ResetBoundary>
       </SQLiteProvider>
     </ThemeProvider>
   );
