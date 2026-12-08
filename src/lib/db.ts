@@ -9,6 +9,9 @@ export async function migrate(db: SQLiteDatabase) {
     CREATE TABLE IF NOT EXISTS dives (id TEXT PRIMARY KEY NOT NULL, start TEXT NOT NULL, json TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS dives_start ON dives (start);
     CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS gear (id TEXT PRIMARY KEY NOT NULL, json TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS kits (id TEXT PRIMARY KEY NOT NULL, json TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS packs (id TEXT PRIMARY KEY NOT NULL, json TEXT NOT NULL);
   `);
 }
 
@@ -37,15 +40,20 @@ export function sortOutDuplicates(parsed: ParsedDive[], existing: Dive[]) {
   return { fresh, dupes };
 }
 
-/** Save new dives, numbering any that came without a number after the highest one in the log. */
-export async function addDives(db: SQLiteDatabase, parsed: ParsedDive[], existing: Dive[]) {
+/**
+ * Save new dives, numbering any that came without a number after the highest one in the log.
+ * Dives newer than everything already logged get kitId (your current kit); older history doesn't.
+ */
+export async function addDives(db: SQLiteDatabase, parsed: ParsedDive[], existing: Dive[], kitId?: string | null) {
   let next = existing.reduce((m, d) => Math.max(m, d.number ?? 0), 0);
+  const latest = existing.reduce((m, d) => (d.start > m ? d.start : m), '');
   const sorted = [...parsed].sort((a, b) => a.start.localeCompare(b.start));
   await db.withTransactionAsync(async () => {
     for (const p of sorted) {
       const number = p.number ?? ++next;
       next = Math.max(next, number);
-      await saveDive(db, { ...p, number, id: newId(), samples: downsample(p.samples, 600) });
+      const kit = kitId && p.start > latest ? { kitId } : {};
+      await saveDive(db, { ...p, ...kit, number, id: newId(), samples: downsample(p.samples, 600) });
     }
   });
 }
@@ -57,6 +65,21 @@ export async function getKv<T>(db: SQLiteDatabase, key: string, fallback: T): Pr
 
 export async function setKv(db: SQLiteDatabase, key: string, value: unknown) {
   await db.runAsync('INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)', key, JSON.stringify(value));
+}
+
+export type DocTable = 'gear' | 'kits' | 'packs';
+
+export async function allDocs<T>(db: SQLiteDatabase, table: DocTable): Promise<T[]> {
+  const rows = await db.getAllAsync<{ json: string }>(`SELECT json FROM ${table}`);
+  return rows.map((r) => JSON.parse(r.json) as T);
+}
+
+export async function saveDoc<T extends { id: string }>(db: SQLiteDatabase, table: DocTable, doc: T) {
+  await db.runAsync(`INSERT OR REPLACE INTO ${table} (id, json) VALUES (?, ?)`, doc.id, JSON.stringify(doc));
+}
+
+export async function deleteDoc(db: SQLiteDatabase, table: DocTable, id: string) {
+  await db.runAsync(`DELETE FROM ${table} WHERE id = ?`, id);
 }
 
 export { newId };

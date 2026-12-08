@@ -24,6 +24,16 @@ export default function Me() {
           </Pressable>
         </Link>
 
+        <Link href="/gear" asChild>
+          <Pressable accessibilityRole="link" style={{ backgroundColor: C.card, borderRadius: 16, padding: 16, flexDirection: 'row', alignItems: 'center', minHeight: 64 }}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: C.text, fontSize: 17, fontWeight: '700' }}>Gear and settings</Text>
+              <Muted>Gear locker, kits, packing lists and service reminders</Muted>
+            </View>
+            <Text style={{ color: C.muted, fontSize: 24 }}>›</Text>
+          </Pressable>
+        </Link>
+
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
           <Text style={{ color: C.cyan, fontSize: 64, fontWeight: '800' }}>{hours} h</Text>
           <Muted>underwater over {s.count} dives</Muted>
@@ -51,7 +61,7 @@ export default function Me() {
             ))}
           </View>
         </Card>
-        <Muted>Certifications, buddies, gear and badges from the mockups come in the next versions.</Muted>
+        <Muted>Certifications, buddies and badges from the mockups come in the next versions.</Muted>
       </ScrollView>
     </SafeAreaView>
   );

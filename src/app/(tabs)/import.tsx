@@ -10,6 +10,7 @@ import { addDives, sortOutDuplicates } from '@/lib/db';
 import { importFile } from '@/lib/import';
 import type { ParsedDive } from '@/lib/types';
 import { useDives } from '@/lib/use-dives';
+import { useGear } from '@/lib/use-gear';
 
 const HOW = [
   { name: 'Garmin Descent', steps: 'In Garmin Connect on the web, open the dive, tap the gear icon and choose Export Original. Share the .zip or .fit file to Logged.' },
@@ -20,6 +21,7 @@ const HOW = [
 export default function ImportScreen() {
   const db = useSQLiteContext();
   const { dives, reload } = useDives();
+  const { lastKitId } = useGear();
   const [pending, setPending] = useState<{ fresh: ParsedDive[]; dupes: ParsedDive[]; errors: { file: string; message: string }[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
@@ -47,7 +49,7 @@ export default function ImportScreen() {
   const save = async () => {
     if (!pending) return;
     setBusy(true);
-    await addDives(db, pending.fresh, dives);
+    await addDives(db, pending.fresh, dives, lastKitId);
     await reload();
     setDone(`${pending.fresh.length} new ${pending.fresh.length === 1 ? 'dive' : 'dives'} added to your log.`);
     setPending(null);

@@ -36,7 +36,15 @@
           "imageWidth": 140
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Logged uses your photos to add pictures of your dive gear.",
+          "cameraPermission": "Logged uses the camera to photograph your dive gear and its labels.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

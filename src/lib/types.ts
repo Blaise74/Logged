@@ -44,6 +44,8 @@ export interface Dive {
   species?: string[];
   tags?: string[];
   rating?: number;
+  /** Gear kit used on this dive; every item in it gets the dive counted. */
+  kitId?: string;
 }
 
 /** A dive as a parser returns it, before the app gives it an id. */

@@ -3,16 +3,18 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import { ProfileChart } from '@/components/profile-chart';
-import { Button, Card, H1, H2, Muted, Row, Tile } from '@/components/ui';
+import { Button, Card, Chip, H1, H2, Muted, Row, Tile } from '@/components/ui';
 import { C } from '@/constants/palette';
 import { deleteDive, saveDive } from '@/lib/db';
 import { fastAscents, safetyStopSec, sac } from '@/lib/dive-math';
 import { useDives } from '@/lib/use-dives';
+import { useGear } from '@/lib/use-gear';
 
 export default function DiveScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useSQLiteContext();
   const { dives, reload } = useDives();
+  const { kits, setLastKit } = useGear();
   const d = dives.find((x) => x.id === id);
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({ site: '', buddy: '', notes: '', species: '' });
@@ -74,6 +76,23 @@ export default function DiveScreen() {
         </Text>
         <Muted>A smarter AI debrief that compares this dive with your history comes in a later version.</Muted>
       </Card>
+
+      {kits.length > 0 && (
+        <Card>
+          <H2>Gear kit</H2>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {kits.map((k) => (
+              <Chip key={k.id} label={k.name} on={d.kitId === k.id} onPress={async () => {
+                const kitId = d.kitId === k.id ? undefined : k.id;
+                await saveDive(db, { ...d, kitId });
+                if (kitId) await setLastKit(kitId);
+                await reload();
+              }} />
+            ))}
+          </View>
+          <Muted>Every item in the kit gets this dive counted for its service reminders.</Muted>
+        </Card>
+      )}
 
       {editing ? (
         <Card>
