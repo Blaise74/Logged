@@ -63,7 +63,7 @@ export default function RecapScreen() {
         {r.firstSighting && <Row left="First new species" right={r.firstSighting} />}
         {r.topBuddy && <Row left="Top buddy" right={`${r.topBuddy.name}, ${r.topBuddy.count} dives`} />}
         {r.topSite && <Row left="Most dived site" right={`${r.topSite.name}, ${r.topSite.count} ${r.topSite.count === 1 ? 'time' : 'times'}`} />}
-        {r.sacNow !== undefined && <Row left="Average air use" right={`${r.sacNow} L/min${r.sacBefore !== undefined ? ` (was ${r.sacBefore})` : ''}`} />}
+        {r.sacNow !== undefined && <Row left="Average air use" right={`${Math.round(r.sacNow)} L/min${r.sacBefore !== undefined ? ` (was ${Math.round(r.sacBefore)})` : ''}`} />}
         {!r.dives && <Muted>No dives logged in {r.year}.</Muted>}
       </Card>
 

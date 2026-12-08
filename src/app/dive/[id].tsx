@@ -70,7 +70,7 @@ export default function DiveScreen() {
             ? `Your ascent hit ${Math.max(...ascents.map((a) => a.rate))} m/min ${ascents.length > 1 ? `${ascents.length} times` : 'once'}, above the 10 m/min most computers use. Slow that leg down. `
             : 'Ascent rates stayed under 10 m/min the whole way. '}
           {stop >= 170 ? `Safety stop held for ${Math.round(stop / 60)} min.` : d.maxDepth > 10 ? 'No full 3-minute safety stop between 3 and 6 m was found.' : ''}
-          {s !== undefined ? ` Air use was ${s} L/min.` : ''}
+          {s !== undefined ? ` Air use was ${Math.round(s)} L/min.` : ''}
         </Text>
         <Muted>A smarter AI debrief that compares this dive with your history comes in a later version.</Muted>
       </Card>

@@ -20,7 +20,7 @@ export function LogbookPage({ d }: { d: Dive }) {
   const gas = d.gases?.[0] ?? d.tanks?.[0]?.gas;
   const gasName = gas ? (gas.he ? `Trimix ${gas.o2}/${gas.he}` : gas.o2 === 21 ? 'Air' : `Nitrox ${gas.o2}%`) : undefined;
   const tank = d.tanks?.[0];
-  const used = tank?.startBar !== undefined && tank?.endBar !== undefined ? tank.startBar - tank.endBar : undefined;
+  const used = tank?.startBar !== undefined && tank?.endBar !== undefined ? Math.round(tank.startBar - tank.endBar) : undefined;
   const s = sac(d);
   const water = d.minTemp ?? d.maxTemp;
   const place = [log.area, log.country].filter(Boolean).join(', ');
@@ -72,9 +72,9 @@ export function LogbookPage({ d }: { d: Dive }) {
       <Section title="Tank">
         <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
           <View style={{ gap: 2, width: 112 }}>
-            <Text style={st.big}>{tank?.sizeL ? `${tank.sizeL} L` : '—'}</Text>
+            <Text style={st.big}>{tank?.sizeL ? `${Math.round(tank.sizeL * 10) / 10} L` : '—'}</Text>
             <Text style={st.sub}>{log.tankMaterial ?? 'Material not logged'}</Text>
-            {s !== undefined ? <Text style={st.sub}>{`Air use ${s}\u00a0L\u2060/\u2060min`}</Text> : null}
+            {s !== undefined ? <Text style={st.sub}>{`Air use ${Math.round(s)}\u00a0L\u2060/\u2060min`}</Text> : null}
           </View>
           <View style={{ flex: 1, gap: 8 }}>
             <Gauge label="Start" bar={tank?.startBar} />
@@ -187,7 +187,7 @@ function Gauge({ label, bar }: { label: string; bar?: number }) {
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <Text style={[st.label, { width: 36 }]}>{label}</Text>
       <View style={st.gauge}><View style={[st.gaugeFill, { width: `${pct * 100}%` }]} /></View>
-      <Text style={[st.value, { width: 70, textAlign: 'right' }]}>{bar !== undefined ? `${bar} bar` : '—'}</Text>
+      <Text style={[st.value, { width: 70, textAlign: 'right' }]}>{bar !== undefined ? `${Math.round(bar)} bar` : '—'}</Text>
     </View>
   );
 }

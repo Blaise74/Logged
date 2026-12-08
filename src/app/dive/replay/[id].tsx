@@ -49,18 +49,27 @@ export default function ReplayScreen() {
     return () => cancelAnimationFrame(raf);
   }, [playing, speed, end]);
 
-  // Drag the scene to turn it and tilt it.
+  // Drag the scene to turn it and tilt it. The responder is made once and reads the
+  // angles from refs: rebuilding it on every move (as before) dropped the drag on iOS and Android.
+  const [dragging, setDragging] = useState(false);
+  const view = useRef({ yaw, tilt });
+  view.current = { yaw, tilt };
   const start = useRef({ yaw, tilt });
-  const turn = useMemo(() => PanResponder.create({
+  const turn = useRef(PanResponder.create({
     onStartShouldSetPanResponder: () => true,
+    onStartShouldSetPanResponderCapture: () => true,
     onMoveShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponderCapture: () => true,
     onPanResponderTerminationRequest: () => false,
-    onPanResponderGrant: () => { start.current = { yaw, tilt }; },
+    onShouldBlockNativeResponder: () => true,
+    onPanResponderGrant: () => { start.current = { ...view.current }; setDragging(true); },
     onPanResponderMove: (_, g) => {
       setYaw(start.current.yaw + g.dx / 140);
       setTilt(Math.min(1.25, Math.max(0.2, start.current.tilt - g.dy / 260)));
     },
-  }), [yaw, tilt]);
+    onPanResponderRelease: () => setDragging(false),
+    onPanResponderTerminate: () => setDragging(false),
+  })).current;
 
   // Scrub along the bar.
   const barW = W - 60;
@@ -109,12 +118,12 @@ export default function ReplayScreen() {
   const ruler = [0, ...[5, 10, 20, 30, 40].filter((m) => m < maxD), Math.round(maxD)];
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 60 }}>
+    <ScrollView scrollEnabled={!dragging} contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 60 }}>
       <H1>Replay</H1>
-      <Muted>{d.site || 'Your dive'} · drag the picture to turn it</Muted>
+      <Muted>{d.site || 'Your dive'} · drag the picture to turn and tilt it</Muted>
 
       <View {...turn.panHandlers} style={[st.scene, { width: W, height: H }]} accessibilityLabel={`3D replay of the dive, now at ${now.z.toFixed(1)} metres`}>
-        <Svg width={W} height={H}>
+        <Svg width={W} height={H} pointerEvents="none">
           <Defs>
             <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
               <Stop offset="0" stopColor={C.cyan} stopOpacity="0.9" />
@@ -137,7 +146,7 @@ export default function ReplayScreen() {
           <Circle cx={diver.x} cy={diver.y} r={18} fill="url(#glow)" />
           <Circle cx={diver.x} cy={diver.y} r={6} fill={C.text} stroke={C.cyan} strokeWidth={2} />
         </Svg>
-        <Text style={[st.depthTag, { left: Math.min(W - 90, diver.x + 12), top: Math.max(4, diver.y - 26) }]}>{now.z.toFixed(1)} m</Text>
+        <Text pointerEvents="none" style={[st.depthTag, { left: Math.min(W - 90, diver.x + 12), top: Math.max(4, diver.y - 26) }]}>{now.z.toFixed(1)} m</Text>
       </View>
 
       <View style={st.controls}>
