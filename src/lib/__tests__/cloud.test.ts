@@ -46,3 +46,26 @@ test('shop stamps are signed, and only good on the day', () => {
   assert.ok(stampFresh('2026-12-08', new Date('2026-12-08T15:00:00')));
   assert.ok(!stampFresh('2026-12-01', new Date('2026-12-08T15:00:00')));
 });
+
+import { dropCode, openDrop, readDropCode, sealDrop } from '../drop-core';
+import { importFile } from '../import';
+import { makePack } from '../import/pack';
+
+const packDive = { start: '2026-11-20T10:00:00+02:00', durationSec: 3300, maxDepth: 22, samples: [{ t: 0, depth: 0 }, { t: 600, depth: 22 }], source: { kind: 'fit' as const } };
+
+test('a dive pack saved on the computer imports on the phone', () => {
+  const r = importFile(new TextEncoder().encode(JSON.stringify(makePack([packDive]))), 'x.logged.json');
+  assert.equal(r.dives.length, 1);
+  assert.equal(r.dives[0].maxDepth, 22);
+});
+
+test('dives sent by QR code open only with the key in the code', () => {
+  const key = new Uint8Array(16).fill(3);
+  const code = dropCode('https://cloud.example', 'ab'.repeat(12), key);
+  const read = readDropCode(code);
+  assert.ok(read && read.id === 'ab'.repeat(12));
+  const sealed = sealDrop(JSON.stringify(makePack([packDive])), key, new Uint8Array(12).fill(1));
+  assert.equal(openDrop(sealed, read!.key)[0].maxDepth, 22);
+  assert.throws(() => openDrop(sealed, new Uint8Array(16).fill(4)));
+  assert.equal(readDropCode('LOGGEDDROP1:http://evil|x|y'), null);
+});

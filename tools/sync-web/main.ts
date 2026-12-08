@@ -30,7 +30,7 @@ async function addFiles(files: File[]) {
     for (const e of r.errors) if (/no dive/i.test(e.message)) skipped++; else errors.push(`${e.file}: ${e.message}`);
   }
   dives.sort((a, b) => b.start.localeCompare(a.start));
-  $('status').textContent = skipped ? `${skipped} activities that aren't dives were skipped.` : '';
+  $('status').textContent = skipped ? `${skipped} ${skipped === 1 ? 'activity that isn’t a dive was' : 'activities that aren’t dives were'} skipped.` : '';
   render();
 }
 

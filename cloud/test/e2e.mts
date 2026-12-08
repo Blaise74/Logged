@@ -48,3 +48,9 @@ check('stamp code builds', stampCode('Blue Water Divers', 'Sodwana', '2026-12-08
 check('fish ID off until the key exists', (await call(A, 'POST', '/v1/fish', { image: 'x' })).status === 404);
 check('garmin off until approved', (await call(A, 'GET', '/v1/garmin/files')).status === 404);
 check('forget deletes the backup', (await call(A, 'POST', '/v1/forget')).status === 200 && (await call(A, 'GET', '/v1/records?since=0')).json.records.length === 0);
+const put = await fetch(BASE + '/v1/drop', { method: 'POST', body: new Uint8Array([1, 2, 3]) });
+const { id } = (await put.json()) as any;
+check('computer drop: allowed from a browser', put.headers.get('access-control-allow-origin') === '*');
+const take1 = await fetch(`${BASE}/v1/drop/${id}`);
+check('computer drop: the phone collects it once', take1.status === 200 && new Uint8Array(await take1.arrayBuffer()).join() === '1,2,3');
+check('computer drop: then it’s gone', (await fetch(`${BASE}/v1/drop/${id}`)).status === 404);
