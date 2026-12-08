@@ -37,6 +37,9 @@ These services don’t receive your name, your dives or anything else from your 
 ## Camera, photos and microphone
 ${APP} uses the camera, your photo library or the microphone only when you tap a button to take a picture, add photos or record a voice note. Copies are kept inside the app. Nothing is uploaded.
 
+## Location
+${APP} doesn’t track or collect your location. Dive site positions come from your dive computer’s files or what you type in, and stay on your phone.
+
 ## Files you import and share
 When you import a file from a dive computer or another logbook, it is read on your phone. When you export or share a dive, you choose where it goes; that app’s or person’s own privacy terms then apply.
 
