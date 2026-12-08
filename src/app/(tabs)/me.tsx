@@ -1,9 +1,10 @@
+import { UNDER_TABS } from '@/components/site-map-shared';
 import { Link } from 'expo-router';
 import { Column, TabBackdrop } from '@/components/backdrop';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NavCard } from '@/components/nav-card';
-import { Card, H1, H2, Muted, Tile } from '@/components/ui';
+import { Card, H1, H2, Muted } from '@/components/ui';
 import { C } from '@/constants/palette';
 import { stats } from '@/lib/dive-math';
 import { lifeList } from '@/lib/species';
@@ -13,8 +14,12 @@ const MONTHS = 'JFMAMJJASOND';
 
 export default function Me() {
   const { dives } = useDives();
-  const s = stats(dives);
-  const hours = Math.round(s.totalSec / 3600);
+  // The chart shows the last 12 months, or the 12 months up to your newest dive if you haven't dived lately.
+  const recent = stats(dives);
+  const newest = dives.reduce<string | undefined>((a, d) => (!a || d.start > a ? d.start : a), undefined);
+  const stale = !recent.byMonth.some((m) => m.count) && newest;
+  const s = stale ? stats(dives, 12, new Date(Number(newest.slice(0, 4)), Number(newest.slice(5, 7)) - 1, 1)) : recent;
+  const until = stale ? new Date(Number(newest.slice(0, 4)), Number(newest.slice(5, 7)) - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : undefined;
   const top = Math.max(1, ...s.byMonth.map((m) => m.count));
   const species = lifeList(dives).length;
 
@@ -22,7 +27,7 @@ export default function Me() {
     <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top']}>
       <TabBackdrop />
       <Column>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }}>
+      <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 + UNDER_TABS }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <H1>Me</H1>
           <Link href="/settings" asChild>
@@ -48,28 +53,14 @@ export default function Me() {
         <NavCard href="/gear" title="Gear" sub="Gear locker, kits, packing lists and service reminders" />
         <NavCard href="/settings" title="Settings" sub="Wallpapers, colours, privacy and legal" />
 
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
-          <Text style={{ color: C.cyan, fontSize: 64, fontWeight: '800' }}>{hours} h</Text>
-          <Muted>underwater over {s.count} dives</Muted>
-        </View>
-
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Tile label="Deepest" value={s.deepest ? `${s.deepest.maxDepth.toFixed(1)} m` : '—'} />
-          <Tile label="Longest" value={s.longest ? `${Math.round(s.longest.durationSec / 60)} min` : '—'} />
-          <Tile label="Coldest" value={s.coldest?.minTemp !== undefined ? `${s.coldest.minTemp.toFixed(0)}°` : '—'} />
-        </View>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Tile label="Sites" value={String(s.sites)} />
-          <Tile label="Avg air use" value={s.avgSac !== undefined ? `${s.avgSac} L/min` : '—'} />
-        </View>
-
         <Card>
           <H2>Dives per month</H2>
+          {until && <Muted>No dives in the last year. Showing the 12 months up to {until}.</Muted>}
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 120 }} accessibilityLabel="Dives per month over the last year">
             {s.byMonth.map((m, i) => (
               <View key={m.key} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
                 <Text style={{ color: C.muted, fontSize: 11 }}>{m.count || ''}</Text>
-                <View style={{ width: '100%', height: Math.max(3, (m.count / top) * 80), borderRadius: 4, backgroundColor: i === s.byMonth.length - 1 ? C.coral : C.cyan }} />
+                <View style={{ width: '100%', height: Math.max(3, (m.count / top) * 80), borderRadius: 4, backgroundColor: i === s.byMonth.length - 1 && !stale ? C.coral : C.cyan }} />
                 <Text style={{ color: C.muted, fontSize: 11 }}>{MONTHS[Number(m.key.slice(5)) - 1]}</Text>
               </View>
             ))}

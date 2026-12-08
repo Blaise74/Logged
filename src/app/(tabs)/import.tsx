@@ -1,3 +1,4 @@
+import { UNDER_TABS } from '@/components/site-map-shared';
 import * as DocumentPicker from 'expo-document-picker';
 import { router } from 'expo-router';
 import { Column, TabBackdrop } from '@/components/backdrop';
@@ -114,7 +115,7 @@ export default function ImportScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top']}>
       <TabBackdrop />
       <Column>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }}>
+      <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 + UNDER_TABS }}>
         <Muted>Bring dives in from any computer</Muted>
         <H1>Watches</H1>
 

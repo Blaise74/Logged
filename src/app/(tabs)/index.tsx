@@ -1,3 +1,4 @@
+import { UNDER_TABS } from '@/components/site-map-shared';
 import { router } from 'expo-router';
 import { Column, TabBackdrop } from '@/components/backdrop';
 import { useMemo, useState } from 'react';
@@ -6,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LoggedMark } from '@/components/logo';
 import { MiniProfile } from '@/components/mini-profile';
 import { NoFlyBanner } from '@/components/no-fly-banner';
+import { TotalsStrip } from '@/components/totals-strip';
 import { Button, Muted, s as ui } from '@/components/ui';
 import { C } from '@/constants/palette';
 import { fmtDuration } from '@/lib/dive-math';
@@ -67,9 +69,10 @@ export default function Logbook() {
       <FlatList
         data={shown}
         keyExtractor={(d) => d.id}
-        contentContainerStyle={{ padding: 20, gap: 0, paddingBottom: 40 }}
+        contentContainerStyle={{ padding: 20, gap: 0, paddingBottom: 40 + UNDER_TABS }}
         ListHeaderComponent={
           <View style={{ gap: 14, marginBottom: 8 }}>
+            {!q && <TotalsStrip dives={dives} />}
             <TextInput value={q} onChangeText={setQ} placeholder="Search sites, buddies, species"
               placeholderTextColor={C.muted} style={st.search} accessibilityLabel="Search dives" />
             <NoFlyBanner dives={dives} />
