@@ -63,7 +63,7 @@ export default {
       return fail(500, 'server error');
     }
   },
-  /** Daily tidy-up: old replay guards, fetched Garmin files, stale buddy dives. */
+  /** Tidy-up: old replay guards, uncollected drops, fetched Garmin files, stale buddy dives. */
   async scheduled(_: ScheduledController, env: Env) {
     const now = Date.now();
     await env.DB.batch([
@@ -71,6 +71,11 @@ export default {
       env.DB.prepare('DELETE FROM garmin_pending WHERE created < ?').bind(now - 3_600_000),
       env.DB.prepare('DELETE FROM buddy_inbox WHERE created < ?').bind(now - 60 * 86_400_000),
     ]);
+    const drops = await env.DB.prepare('SELECT id FROM drops WHERE created < ?').bind(now - 3_600_000).all<{ id: string }>();
+    for (const d of drops.results) {
+      await env.FILES.delete(`drops/${d.id}`);
+      await env.DB.prepare('DELETE FROM drops WHERE id = ?').bind(d.id).run();
+    }
     const old = await env.DB.prepare('SELECT id, r2key FROM garmin_files WHERE fetched = 1 AND created < ?').bind(now - 7 * 86_400_000).all<{ id: string; r2key: string }>();
     for (const f of old.results) {
       await env.FILES.delete(f.r2key);
@@ -84,8 +89,12 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   const path = url.pathname;
   const on = features(env);
 
+  // The computer companion calls these from a browser.
+  if (req.method === 'OPTIONS' && (path === '/v1/status' || path === '/v1/drop')) return new Response(null, { headers: CORS });
   // Open endpoints: no signature needed.
-  if (path === '/v1/status' && req.method === 'GET') return json({ ok: true, features: on });
+  if (path === '/v1/status' && req.method === 'GET') return withCors(json({ ok: true, features: on }));
+  if (path === '/v1/drop' && req.method === 'POST') return withCors(await dropPut(req, env));
+  if (path.startsWith('/v1/drop/') && req.method === 'GET') return dropTake(env, path.slice(9));
   if (path.startsWith('/v1/shops/') && req.method === 'GET') return shopInfo(env, path.slice(10));
   if (path === '/v1/revenuecat' && req.method === 'POST') return revenueCatWebhook(req, env);
   if (path === '/v1/garmin/callback' && req.method === 'GET') return garminCallback(url, env);
@@ -122,6 +131,37 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   }
   if (req.method === 'GET' && path.startsWith('/v1/garmin/file/')) return on.garmin ? garminFile(env, auth, path.slice(16)) : fail(404, 'off');
   return fail(404, 'not found');
+}
+
+// ---------- Computer companion drops ----------
+
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type' };
+function withCors(r: Response) {
+  for (const [k, v] of Object.entries(CORS)) r.headers.set(k, v);
+  return r;
+}
+
+/** Holds an encrypted dive pack for up to an hour, until the phone scans the QR code and collects it. */
+async function dropPut(req: Request, env: Env) {
+  const body = await req.arrayBuffer();
+  if (body.byteLength > 8_000_000) return fail(413, 'too many dives at once');
+  if (!body.byteLength) return fail(400, 'empty');
+  const id = newId();
+  await env.FILES.put(`drops/${id}`, body);
+  await env.DB.prepare('INSERT INTO drops (id, created) VALUES (?, ?)').bind(id, Date.now()).run();
+  return json({ id, expires: Date.now() + 3_600_000 });
+}
+
+async function dropTake(env: Env, id: string) {
+  if (!/^[0-9a-f]{24}$/.test(id)) return fail(400, 'bad id');
+  const row = await env.DB.prepare('SELECT created FROM drops WHERE id = ?').bind(id).first<{ created: number }>();
+  if (!row || Date.now() - row.created > 3_600_000) return fail(404, 'gone');
+  const obj = await env.FILES.get(`drops/${id}`);
+  if (!obj) return fail(404, 'gone');
+  const data = await obj.arrayBuffer();
+  await env.FILES.delete(`drops/${id}`);
+  await env.DB.prepare('DELETE FROM drops WHERE id = ?').bind(id).run();
+  return new Response(data, { headers: { 'content-type': 'application/octet-stream' } });
 }
 
 // ---------- Pro ----------

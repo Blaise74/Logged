@@ -32,6 +32,6 @@ FISH_MODEL = "claude-opus-5-5"
 # Huawei's subscription server for your app's region (see SETUP.md).
 HUAWEI_SUBSCR_URL = "https://subscr-dre.iap.cloud.huawei.eu"
 
-# Daily tidy-up (old replay guards, collected Garmin files, unclaimed buddy dives).
+# Hourly tidy-up (old replay guards, collected Garmin files, unclaimed buddy dives).
 [triggers]
-crons = ["0 3 * * *"]
+crons = ["0 * * * *"]

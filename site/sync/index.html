@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logged on your computer: send dives to your phone</title>
+<style>
+  :root { color-scheme: dark; --bg: #04131f; --card: #0a2133; --line: #18364d; --text: #e9f4f8; --muted: #8aa7b8; --cyan: #4fd6e0; --coral: #ff7a59; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: radial-gradient(1200px 600px at 20% -10%, #0e4a66, var(--bg)); color: var(--text); min-height: 100vh; }
+  main { max-width: 720px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 40px; margin: 0 0 4px; letter-spacing: -0.5px; }
+  h2 { font-size: 20px; margin: 0 0 6px; }
+  .brand { color: var(--cyan); font-weight: 800; }
+  p { color: var(--muted); margin: 6px 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px; margin: 16px 0; }
+  #drop { border: 2px dashed var(--line); text-align: center; }
+  #drop.over { border-color: var(--cyan); }
+  button, label.btn { display: inline-block; background: var(--cyan); color: #04131f; border: 0; border-radius: 14px; padding: 12px 18px; font: 700 16px/1 inherit; cursor: pointer; margin: 6px 6px 0 0; }
+  button.ghost, label.btn.ghost { background: transparent; color: var(--cyan); border: 1px solid var(--cyan); }
+  button:disabled { opacity: .5; }
+  ul { list-style: none; padding: 0; margin: 10px 0 0; max-height: 320px; overflow: auto; }
+  li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  li span { color: var(--muted); }
+  #errors { color: var(--coral); white-space: pre-wrap; font-size: 13px; }
+  #qrbox { text-align: center; }
+  #qr svg { width: min(320px, 80vw); height: auto; background: #fff; border-radius: 12px; }
+  ol { color: var(--muted); padding-left: 20px; }
+  small { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <p><span class="brand">logged</span> on your computer</p>
+  <h1>Send dives to your phone</h1>
+  <p>Plug in your dive watch, pick its dives, and send them to Logged on your phone. Your dives are read here in this browser.</p>
+
+  <div class="card">
+    <h2>Garmin Descent</h2>
+    <p>Plug your Descent into this computer with its USB cable. When it shows up as a drive, choose it here.</p>
+    <button id="pick-folder">Choose my Garmin</button>
+    <input id="folder" type="file" webkitdirectory multiple hidden>
+    <p><small>On a Mac, newer Garmins may need Garmin Express open, or appear only after you unlock the watch.</small></p>
+  </div>
+
+  <div class="card" id="drop">
+    <h2>Dive files</h2>
+    <p>Drop .fit, Garmin .zip, .uddf or Subsurface files here, from Shearwater Cloud, Subsurface or Garmin Connect.</p>
+    <label class="btn ghost">Choose files<input id="files" type="file" multiple hidden></label>
+  </div>
+
+  <div class="card">
+    <h2>Other dive computers with a cable</h2>
+    <p>Downloading straight from Suunto, Mares, Shearwater, Oceanic and other cables is coming, in Chrome or Edge. Until then, download them with Subsurface (free) and drop its file above.</p>
+  </div>
+
+  <p id="status"></p>
+  <div id="errors"></div>
+
+  <div class="card" id="send" hidden>
+    <h2 id="count"></h2>
+    <ul id="list"></ul>
+    <button id="cloud" hidden>Send to my phone</button>
+    <button id="download" class="ghost">Save as a file</button>
+    <button id="clear" class="ghost">Start again</button>
+    <div id="qrbox" hidden>
+      <p>On your phone, open Logged, go to Watches and tap <b>Scan a code from the computer</b>.</p>
+      <div id="qr"></div>
+      <p><small>Works once, for the next hour. The dives are encrypted here first, and the key is only in this code.</small></p>
+    </div>
+    <ol>
+      <li><b>Save as a file:</b> AirDrop it to your iPhone (or Nearby Share on Android), or save it to iCloud Drive or Google Drive.</li>
+      <li>In Logged, go to Watches › Choose files and pick it. Dives you already have are skipped.</li>
+    </ol>
+  </div>
+
+  <p><small>Logged · <a href="../privacy/" style="color:var(--cyan)">Privacy</a></small></p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

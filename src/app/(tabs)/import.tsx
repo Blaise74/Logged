@@ -1,6 +1,8 @@
 import * as DocumentPicker from 'expo-document-picker';
+import { router } from 'expo-router';
 import { Column, TabBackdrop } from '@/components/backdrop';
-import { File } from 'expo-file-system';
+import { Directory, File } from 'expo-file-system';
+import { Platform } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
@@ -54,6 +56,41 @@ export default function ImportScreen() {
     }
   };
 
+  /**
+   * A Garmin Descent plugged into the phone (USB-C cable, or a USB adapter on Android)
+   * shows up as a drive. Pick it and every dive in its Activity folder comes in; runs,
+   * swims and dives you already have are skipped.
+   */
+  const pickGarmin = async () => {
+    setDone(null);
+    let root: Directory;
+    try { root = await Directory.pickDirectoryAsync(); } catch { return; }
+    setBusy(true);
+    try {
+      const fits: File[] = [];
+      const walk = (dir: Directory, depth: number) => {
+        for (const e of dir.list()) {
+          if (e instanceof File && /\.fit$/i.test(e.name)) fits.push(e);
+          else if (e instanceof Directory && depth < 3 && /^(garmin|activity|activities|dive|dives)$/i.test(e.name)) walk(e, depth + 1);
+        }
+      };
+      walk(root, 0);
+      const parsed: ParsedDive[] = [];
+      for (const f of fits) {
+        try { parsed.push(...importFile(await f.bytes(), f.name).dives); } catch { /* not a dive */ }
+      }
+      if (!fits.length) {
+        setDone('No Garmin activity files there. Pick the GARMIN drive itself, or the Activity folder inside it.');
+        return;
+      }
+      setPending({ ...sortOutDuplicates(parsed, dives), errors: [] });
+    } catch {
+      setDone('Couldn’t read that folder. Unplug the Garmin, plug it back in and try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const save = async () => {
     if (!pending) return;
     setBusy(true);
@@ -87,6 +124,20 @@ export default function ImportScreen() {
           <View style={{ alignSelf: 'stretch' }}><Button title={busy ? 'Reading…' : 'Choose files'} onPress={pick} disabled={busy} /></View>
         </Card>
 
+        <Card style={{ gap: 8 }}>
+          <Text style={{ color: C.text, fontWeight: '700', fontSize: 16 }}>Garmin Descent plugged in</Text>
+          <Muted>{Platform.OS === 'ios'
+            ? 'Plug your Descent into your iPhone with its USB-C cable. If it shows up in the Files app, choose it here and every new dive comes in.'
+            : 'Plug your Descent into your phone with a USB adapter, then choose it here. Every new dive comes in.'}</Muted>
+          <Button title={busy ? 'Reading…' : 'Choose my Garmin'} kind="ghost" onPress={pickGarmin} disabled={busy} />
+        </Card>
+
+        <Card style={{ gap: 8 }}>
+          <Text style={{ color: C.text, fontWeight: '700', fontSize: 16 }}>From a computer</Text>
+          <Muted>Open logged.thefallguy.co.za/sync on your computer, plug in your dive watch, and scan the code it shows.</Muted>
+          <Button title="Scan a code from the computer" kind="ghost" onPress={() => router.push('/buddy/scan')} />
+        </Card>
+
         {done && <Card style={{ backgroundColor: C.cardHi }}><Text style={{ color: C.cyan, fontSize: 15, fontWeight: '600' }}>{done}</Text></Card>}
 
         {pending && (
@@ -112,7 +163,6 @@ export default function ImportScreen() {
             <Muted>{h.steps}</Muted>
           </Card>
         ))}
-        <Muted>Direct Garmin sync with your personal Garmin API key is planned for a later version.</Muted>
       </ScrollView>
       </Column>
     </SafeAreaView>

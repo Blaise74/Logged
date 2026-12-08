@@ -79,3 +79,9 @@ CREATE TABLE IF NOT EXISTS seen_sigs (
   sig TEXT PRIMARY KEY,
   at INTEGER NOT NULL
 );
+
+-- Dives sent from the computer companion (logged…/sync) to a phone. Encrypted in the browser; the key is only in the QR code.
+CREATE TABLE IF NOT EXISTS drops (
+  id TEXT PRIMARY KEY,
+  created INTEGER NOT NULL
+);

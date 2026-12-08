@@ -9,6 +9,8 @@ import { decode, findMatch, withSignature, type Decoded } from '@/lib/buddy-core
 import { newId, saveDive } from '@/lib/db';
 import { useDives } from '@/lib/use-dives';
 import { StampResult } from '@/components/stamp-result';
+import { DropResult } from '@/components/drop-result';
+import { DROP_PREFIX } from '@/lib/drop-core';
 import { readStamp, STAMP_PREFIX, type ReadStamp } from '@/lib/stamps-core';
 
 type Done = { diveId: string; added: boolean; name: string };
@@ -22,17 +24,20 @@ export default function ScanScreen() {
   const [found, setFound] = useState<Decoded>();
   const [done, setDone] = useState<Done>();
   const [stamp, setStamp] = useState<ReadStamp>();
+  const [drop, setDrop] = useState<string>();
   const busy = useRef(false);
 
   const onScan = ({ data }: { data: string }) => {
-    if (busy.current || found || stamp) return;
+    if (busy.current || found || stamp || drop) return;
     busy.current = true;
-    if (data.startsWith(STAMP_PREFIX)) setStamp(readStamp(data));
+    if (data.startsWith(DROP_PREFIX)) setDrop(data);
+    else if (data.startsWith(STAMP_PREFIX)) setStamp(readStamp(data));
     else setFound(decode(data));
   };
-  const again = () => { setFound(undefined); setStamp(undefined); busy.current = false; };
+  const again = () => { setFound(undefined); setStamp(undefined); setDrop(undefined); busy.current = false; };
 
   if (stamp) return <StampResult read={stamp} onAgain={again} />;
+  if (drop) return <DropResult code={drop} onAgain={again} />;
 
   if (done) {
     return (

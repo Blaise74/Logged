@@ -2,6 +2,7 @@
 import { unzipSync } from 'fflate';
 import type { ParsedDive } from '../types';
 import { parseFitDive } from './fit';
+import { PACK_MAGIC, readPack } from './pack';
 import { parseSubsurface } from './subsurface';
 import { parseUddf } from './uddf';
 
@@ -33,9 +34,10 @@ export function importFile(bytes: Uint8Array, fileName: string, depth = 0): Impo
     }
     const head = new TextDecoder().decode(bytes.subarray(0, 4096)).toLowerCase();
     const xml = () => new TextDecoder().decode(bytes);
-    if (head.includes('<uddf')) res.dives.push(...parseUddf(xml(), fileName));
+    if (head.includes(`"format":"${PACK_MAGIC}"`) || head.includes(`"format": "${PACK_MAGIC}"`)) res.dives.push(...readPack(xml()));
+    else if (head.includes('<uddf')) res.dives.push(...parseUddf(xml(), fileName));
     else if (head.includes('<divelog')) res.dives.push(...parseSubsurface(xml(), fileName));
-    else throw new Error('Unknown file type. Logged reads .fit, Garmin .zip, .uddf and Subsurface .ssrf or .xml');
+    else throw new Error('Unknown file type. Logged reads .fit, Garmin .zip, .uddf, Subsurface .ssrf or .xml, and Logged dive packs');
   } catch (e) {
     res.errors.push({ file: fileName, message: e instanceof Error ? e.message : String(e) });
   }
