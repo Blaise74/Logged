@@ -1,5 +1,5 @@
 import type { Dive } from './types';
-import { plannedKey, type PlannedSite } from './use-planned';
+import { plannedKey, type PlannedSite } from './planned';
 
 export interface Site {
   key: string;
