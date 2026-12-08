@@ -69,7 +69,12 @@
         "android.permission.READ_MEDIA_AUDIO",
         "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
         "android.permission.ACCESS_MEDIA_LOCATION"
-      ]
+      ],
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyCdSB7ilKIzOmnuYzS-DnvQR2YNuH6LqzA"
+        }
+      }
     },
     "web": {
       "output": "server",

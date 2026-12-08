@@ -64,16 +64,9 @@
     "test": "tsx --test src/lib/__tests__/*.test.ts",
     "typecheck": "tsc --noEmit",
     "tester:on": "node tools/tester-unlock.mjs on",
-    "tester:off": "node tools/tester-unlock.mjs off"
+    "tester:off": "node tools/tester-unlock.mjs off",
+    "android:apk": "node tools/android-build.mjs",
+    "android:huawei": "node tools/android-build.mjs huawei"
   },
-  "private": true,
-  "expo": {
-    "autolinking": {
-      "android": {
-        "exclude": [
-          "expo-maps"
-        ]
-      }
-    }
-  }
+  "private": true
 }
