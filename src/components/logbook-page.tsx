@@ -71,7 +71,7 @@ export function LogbookPage({ d }: { d: Dive }) {
 
       <Section title="Tank">
         <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
-          <View style={{ gap: 2, minWidth: 96 }}>
+          <View style={{ gap: 2, width: 112 }}>
             <Text style={st.big}>{tank?.sizeL ? `${tank.sizeL} L` : '—'}</Text>
             <Text style={st.sub}>{log.tankMaterial ?? 'Material not logged'}</Text>
             {s !== undefined ? <Text style={st.sub}>Air use {s} L/min</Text> : null}
@@ -194,16 +194,17 @@ function Gauge({ label, bar }: { label: string; bar?: number }) {
 
 /** For dives with no recorded profile: the classic logbook trapezoid. */
 function SimpleProfile({ max, avg, minutes, gas }: { max: number; avg?: number; minutes: number; gas?: string }) {
-  const W = 300, H = 110;
-  const path = `M 10 14 L 70 14 L 110 ${H - 14} L 210 ${H - 14} L 250 14 L 290 14`;
+  // Labels sit in clear space: above the surface lines, left of the descent, and inside the bottom of the trough.
+  const W = 300, H = 124, TOP = 30, BOT = 108;
+  const path = `M 10 ${TOP} L 70 ${TOP} L 110 ${BOT} L 210 ${BOT} L 250 ${TOP} L 290 ${TOP}`;
   return (
     <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} accessibilityLabel={`Square profile, ${max} metres for ${minutes} minutes`}>
-      <Path d={`${path} L 290 14 Z`} fill="rgba(79,214,224,0.10)" />
+      <Path d={`${path} Z`} fill="rgba(79,214,224,0.10)" />
       <Path d={path} stroke={C.cyan} strokeWidth={3} fill="none" strokeLinejoin="round" />
-      <SvgText x={160} y={H - 24} fill={C.text} fontSize={15} fontWeight="700" textAnchor="middle">{`${minutes} min`}</SvgText>
-      <SvgText x={86} y={H - 18} fill={C.text} fontSize={13} textAnchor="end">{`${max} m`}</SvgText>
-      {avg !== undefined ? <SvgText x={14} y={34} fill={C.muted} fontSize={12}>{`avg ${avg} m`}</SvgText> : null}
-      {gas ? <SvgText x={254} y={44} fill={C.muted} fontSize={12}>{gas}</SvgText> : null}
+      {avg !== undefined ? <SvgText x={10} y={TOP - 10} fill={C.muted} fontSize={12}>{`avg ${avg} m`}</SvgText> : null}
+      {gas ? <SvgText x={290} y={TOP - 10} fill={C.muted} fontSize={12} textAnchor="end">{gas}</SvgText> : null}
+      <SvgText x={88} y={BOT} fill={C.text} fontSize={13} textAnchor="end">{`${max} m`}</SvgText>
+      <SvgText x={160} y={BOT - 10} fill={C.text} fontSize={15} fontWeight="700" textAnchor="middle">{`${minutes} min`}</SvgText>
     </Svg>
   );
 }

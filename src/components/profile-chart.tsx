@@ -6,6 +6,8 @@ import { fastAscents } from '@/lib/dive-math';
 import type { Sample } from '@/lib/types';
 
 const H = 220, PAD_T = 10, PAD_B = 8;
+/** Right-hand strip kept free of the profile, so depth labels never sit on the line. */
+const GUTTER = 38;
 
 /** Depth profile with temperature, fast-ascent marks and a replay marker you can play or tap to move. */
 export function ProfileChart({ samples }: { samples: Sample[] }) {
@@ -15,7 +17,7 @@ export function ProfileChart({ samples }: { samples: Sample[] }) {
   const end = samples.length ? samples[samples.length - 1].t : 1;
   const max = Math.max(5, Math.ceil((Math.max(...samples.map((s) => s.depth), 0) + 2) / 5) * 5);
 
-  const X = (s: number) => (s / end) * w;
+  const X = (s: number) => (s / end) * (w - GUTTER);
   const Y = (d: number) => PAD_T + (d / max) * (H - PAD_T - PAD_B);
   const temps = samples.filter((s) => s.temp !== undefined);
   const tMin = Math.min(...temps.map((s) => s.temp as number)), tMax = Math.max(...temps.map((s) => s.temp as number));
@@ -27,7 +29,7 @@ export function ProfileChart({ samples }: { samples: Sample[] }) {
     const tempLine = temps.map((s, i) => `${i ? 'L' : 'M'}${X(s.t).toFixed(1)} ${TY(s.temp as number).toFixed(1)}`).join(' ');
     const warn = fastAscents(samples).map((a) => samples.filter((s) => s.t >= a.fromT && s.t <= a.toT)
       .map((s, i) => `${i ? 'L' : 'M'}${X(s.t).toFixed(1)} ${Y(s.depth).toFixed(1)}`).join(' '));
-    return { line, area: `${line} L${w} ${PAD_T} L0 ${PAD_T} Z`, tempLine, warn };
+    return { line, area: `${line} L${w - GUTTER} ${PAD_T} L0 ${PAD_T} Z`, tempLine, warn };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [w, samples]);
 
@@ -93,18 +95,18 @@ export function ProfileChart({ samples }: { samples: Sample[] }) {
         )}
       </View>
       <Pressable onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}
-        onPress={(e) => { if (timer.current) clearInterval(timer.current); setT(Math.max(0, Math.min(end, (e.nativeEvent.locationX / w) * end))); }}
+        onPress={(e) => { if (timer.current) clearInterval(timer.current); setT(Math.max(0, Math.min(end, (e.nativeEvent.locationX / (w - GUTTER)) * end))); }}
         accessibilityLabel="Dive profile. Tap to see depth at a moment."
         style={{ height: H }}>
         {w > 0 && (
           <Svg width={w} height={H}>
             {[0.25, 0.5, 0.75, 1].map((f) => (
-              <Line key={f} x1={0} x2={w} y1={Y(max * f)} y2={Y(max * f)} stroke={C.line} strokeDasharray="3 4" />
+              <Line key={f} x1={0} x2={w - GUTTER} y1={Y(max * f)} y2={Y(max * f)} stroke={C.line} strokeDasharray="3 4" />
             ))}
             {[0.5, 1].map((f) => (
-              <SvgText key={f} x={w - 4} y={Y(max * f) - 4} fontSize={11} fill={C.muted} textAnchor="end">{`${max * f} m`}</SvgText>
+              <SvgText key={f} x={w - 2} y={Y(max * f) + 4} fontSize={11} fill={C.muted} textAnchor="end">{`${max * f} m`}</SvgText>
             ))}
-            <Rect x={0} y={Y(3)} width={w} height={Y(6) - Y(3)} fill={C.coral} opacity={0.08} />
+            <Rect x={0} y={Y(3)} width={w - GUTTER} height={Y(6) - Y(3)} fill={C.coral} opacity={0.08} />
             <Path d={area} fill={C.cyan} opacity={0.15} />
             {tempLine ? <Path d={tempLine} stroke={C.sand} strokeWidth={1.5} strokeDasharray="2 3" fill="none" /> : null}
             <Path d={line} stroke={C.cyan} strokeWidth={2.5} fill="none" strokeLinejoin="round" />
