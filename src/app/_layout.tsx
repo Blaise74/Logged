@@ -13,8 +13,8 @@ export default function RootLayout() {
       <SQLiteProvider databaseName="logged.db" onInit={migrate}>
         <DivesProvider>
           <StatusBar style="light" />
-          <Stack screenOptions={{ headerStyle: { backgroundColor: C.bg }, headerTintColor: C.text, contentStyle: { backgroundColor: C.bg } }}>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack screenOptions={{ headerStyle: { backgroundColor: C.bg }, headerTintColor: C.text, contentStyle: { backgroundColor: C.bg }, headerBackButtonDisplayMode: 'minimal' }}>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Logbook' }} />
             <Stack.Screen name="dive/[id]" options={{ title: '' }} />
             <Stack.Screen name="emergency" options={{ title: 'Emergency' }} />
           </Stack>

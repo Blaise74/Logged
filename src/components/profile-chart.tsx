@@ -44,6 +44,20 @@ export function ProfileChart({ samples }: { samples: Sample[] }) {
     return { depth, temp: a.temp, rate };
   }, [t, samples]);
 
+  // Whole-dive figures shown while the replay is idle.
+  const sum = useMemo(() => {
+    if (!samples.length) return null;
+    let maxDepth = 0, maxAscent = 0;
+    for (let i = 0; i < samples.length; i++) {
+      maxDepth = Math.max(maxDepth, samples[i].depth);
+      if (i && samples[i].t > samples[i - 1].t) {
+        maxAscent = Math.max(maxAscent, ((samples[i - 1].depth - samples[i].depth) / (samples[i].t - samples[i - 1].t)) * 60);
+      }
+    }
+    return { maxDepth, maxAscent, minTemp: temps.length ? tMin : undefined };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [samples]);
+
   const play = () => {
     if (timer.current) clearInterval(timer.current);
     const step = end / 200;
@@ -61,11 +75,22 @@ export function ProfileChart({ samples }: { samples: Sample[] }) {
   return (
     <View style={st.card}>
       <View style={st.readout}>
-        <Read label="Depth" value={at ? `${at.depth.toFixed(1)} m` : '—'} />
-        <Read label="Time" value={t !== null ? mmss(t) : '—'} />
-        <Read label="Water" value={at?.temp !== undefined ? `${at.temp.toFixed(0)}°` : '—'} />
-        <Read label="Rate" value={at ? `${at.rate > 0 ? '↑' : at.rate < 0 ? '↓' : ''}${Math.abs(at.rate).toFixed(0)} m/min` : '—'}
-          warn={!!at && at.rate > 10} />
+        {at && t !== null ? (
+          <>
+            <Read label="Depth" value={`${at.depth.toFixed(1)} m`} />
+            <Read label="Time" value={mmss(t)} />
+            <Read label="Water" value={at.temp !== undefined ? `${at.temp.toFixed(0)}°` : '—'} />
+            <Read label="Rate" value={`${at.rate > 0 ? '↑' : at.rate < 0 ? '↓' : ''}${Math.abs(at.rate).toFixed(0)} m/min`}
+              warn={at.rate > 10} />
+          </>
+        ) : (
+          <>
+            <Read label="Max depth" value={sum ? `${sum.maxDepth.toFixed(1)} m` : '—'} />
+            <Read label="Time" value={samples.length ? mmss(end) : '—'} />
+            <Read label="Coldest" value={sum?.minTemp !== undefined ? `${sum.minTemp.toFixed(0)}°` : '—'} />
+            <Read label="Max ascent" value={sum ? `${sum.maxAscent.toFixed(0)} m/min` : '—'} warn={!!sum && sum.maxAscent > 10} />
+          </>
+        )}
       </View>
       <Pressable onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}
         onPress={(e) => { if (timer.current) clearInterval(timer.current); setT(Math.max(0, Math.min(end, (e.nativeEvent.locationX / w) * end))); }}
