@@ -39,11 +39,11 @@ export function Row({ left, right, rightColor }: { left: string; right: string; 
   );
 }
 
-export function Field({ label, value, onChange, placeholder, multiline, keyboard }: {
-  label: string; value: string; onChange: (v: string) => void; placeholder?: string; multiline?: boolean; keyboard?: KeyboardTypeOptions;
+export function Field({ label, value, onChange, placeholder, multiline, keyboard, minWidth = 120 }: {
+  label: string; value: string; onChange: (v: string) => void; placeholder?: string; multiline?: boolean; keyboard?: KeyboardTypeOptions; minWidth?: number;
 }) {
   return (
-    <View style={{ gap: 4, flex: 1, minWidth: 120 }}>
+    <View style={{ gap: 4, flex: 1, minWidth }}>
       <Text style={s.muted}>{label}</Text>
       <TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={C.muted} multiline={multiline}
         keyboardType={keyboard} accessibilityLabel={label}
