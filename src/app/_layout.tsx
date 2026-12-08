@@ -11,6 +11,7 @@ import { DivesProvider } from '@/lib/use-dives';
 import { GearProvider } from '@/lib/use-gear';
 import { PlannedProvider } from '@/lib/use-planned';
 import { ResetBoundary } from '@/lib/reset';
+import { ProProvider } from '@/lib/pro';
 import { WelcomeGate } from '@/components/welcome-gate';
 
 const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: 'transparent', card: C.nav, text: C.text, primary: C.cyan, border: C.line } };
@@ -66,6 +67,7 @@ function AppStack() {
             <Stack.Screen name="settings/index" options={{ title: '' }} />
             <Stack.Screen name="settings/appearance" options={{ title: '' }} />
             <Stack.Screen name="legal/[doc]" options={{ title: '' }} />
+            <Stack.Screen name="pro" options={{ title: '' }} />
             <Stack.Screen name="me/buddies" options={{ title: '' }} />
             <Stack.Screen name="me/certs" options={{ title: '' }} />
             <Stack.Screen name="me/challenges" options={{ title: '' }} />
@@ -80,6 +82,7 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={theme}>
       <SQLiteProvider databaseName="logged.db" onInit={migrate}>
+        <ProProvider>
         <ResetBoundary>
         <AppearanceProvider>
           <DivesProvider>
@@ -96,6 +99,7 @@ export default function RootLayout() {
           </DivesProvider>
         </AppearanceProvider>
         </ResetBoundary>
+        </ProProvider>
       </SQLiteProvider>
     </ThemeProvider>
   );

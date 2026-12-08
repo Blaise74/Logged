@@ -11,6 +11,7 @@ import { getKv, setKv } from '@/lib/db';
 import { fN2For, intervalAdvice, tissuesNow } from '@/lib/deco';
 import { endDate, fmtDuration } from '@/lib/dive-math';
 import { fetchConditions, verdict, type Conditions } from '@/lib/forecast';
+import { usePro } from '@/lib/pro';
 import { averageSac, gasLimitMin, gasPlan, setupKey, SUITS, TANKS, weightStart, type Suit, type TankKind, type Water } from '@/lib/plan';
 import { groupSites, plannedSites } from '@/lib/sites';
 import { usePlanned } from '@/lib/use-planned';
@@ -99,6 +100,9 @@ export default function PlanScreen() {
   const [ready, setReady] = useState(false);
   const [fetched, setFetched] = useState<{ key: string; data: Conditions | null }>();
   const [now, setNow] = useState(() => new Date());
+  // The forecast is a Pro feature once Pro is on sale; until then it stays open to everyone.
+  const { pro, available } = usePro();
+  const locked = available && !pro;
 
   useEffect(() => {
     getKv<PlanPrefs>(db, 'plan', DEFAULTS).then((v) => { setP({ ...DEFAULTS, ...v }); setReady(true); });
@@ -128,7 +132,7 @@ export default function PlanScreen() {
   const whenKey = `${site?.key}|${p.slot}|${when.getHours()}`;
 
   useEffect(() => {
-    if (!ready || !site) return;
+    if (!ready || !site || locked) return;
     const ac = new AbortController();
     fetchConditions(site.lat, site.lon, when, ac.signal)
       .then((data) => setFetched({ key: whenKey, data }))
@@ -136,7 +140,7 @@ export default function PlanScreen() {
     return () => ac.abort();
     // whenKey stands in for `when`, which changes every minute.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, whenKey]);
+  }, [ready, whenKey, locked]);
 
   const tissue = useMemo(() => tissuesNow(dives, now), [dives, now]);
   const fN2 = fN2For(p.o2);
@@ -217,7 +221,13 @@ export default function PlanScreen() {
 
         {p.tab === 'conditions' && (
           <Card style={{ gap: 10 }}>
-            {site ? (
+            {locked ? (
+              <>
+                <H2>Conditions forecast</H2>
+                <Muted>Wind, swell, sea temperature and a go or no-go verdict for {site?.name ?? 'your dive sites'}. Part of Logged Pro.</Muted>
+                <Button title="See Logged Pro" onPress={() => router.push('/pro')} />
+              </>
+            ) : site ? (
               <>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
                   {SLOTS.map((x) => <Chip key={x.id} label={x.label} on={p.slot === x.id} onPress={() => update({ slot: x.id })} />)}

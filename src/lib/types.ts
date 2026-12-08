@@ -20,7 +20,7 @@ export interface Tank {
   gas?: Gas;
 }
 
-export type SourceKind = 'fit' | 'uddf' | 'subsurface' | 'manual' | 'buddy';
+export type SourceKind = 'fit' | 'uddf' | 'subsurface' | 'divinglog' | 'manual' | 'buddy';
 
 export interface Dive {
   id: string;
@@ -52,6 +52,37 @@ export interface Dive {
   voiceNote?: VoiceNote;
   /** Buddies who signed this dive, by scanning codes in Logged. */
   signatures?: Signature[];
+  /** The logbook-page details: conditions, tank, operator and so on. */
+  log?: LogDetails;
+}
+
+/** Everything a paper logbook page holds that the dive computer doesn't record. All optional and editable. */
+export interface LogDetails {
+  country?: string;
+  /** Town or area, e.g. "Brits". */
+  area?: string;
+  repetitive?: boolean;
+  deco?: boolean;
+  altitude?: string;
+  tankMaterial?: 'Steel' | 'Aluminium';
+  weather?: string;
+  current?: string;
+  surface?: string;
+  visibility?: 'Good' | 'Average' | 'Poor';
+  /** Visibility in metres, as written ("15", "20+"). */
+  visibilityM?: string;
+  airTemp?: number;
+  water?: 'Salt' | 'Fresh';
+  entry?: 'Shore' | 'Boat';
+  weightKg?: number;
+  suit?: string;
+  activities?: string[];
+  equipment?: string[];
+  operator?: string;
+  trip?: string;
+  divemaster?: string;
+  boat?: string;
+  instructor?: string;
 }
 
 /** A buddy's signature on a dive: their name and public key, and an Ed25519 signature over the dive's summary. */
