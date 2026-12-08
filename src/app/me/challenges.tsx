@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Card, H2, Muted, s as ui } from '@/components/ui';
 import { C } from '@/constants/palette';
@@ -9,8 +9,8 @@ const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 
 
 export default function ChallengesScreen() {
   const { dives } = useDives();
-  const now = new Date();
-  const list = useMemo(() => challenges(dives, now), [dives]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [now] = useState(() => new Date());
+  const list = useMemo(() => challenges(dives, now), [dives, now]);
   const earned = useMemo(() => badges(dives), [dives]);
   const got = earned.filter((b) => b.earned).length;
   const month = now.toLocaleDateString(undefined, { month: 'long' });
