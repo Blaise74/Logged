@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
@@ -104,4 +105,12 @@ export function Backdrop({ appearance, style }: { appearance: Appearance; style?
 export function TabBackdrop() {
   const { appearance } = useAppearance();
   return <Backdrop appearance={appearance} />;
+}
+
+/**
+ * Keeps a screen's content to a readable width on iPad and wide tablets,
+ * centred over the full-width background. Phones are unaffected.
+ */
+export function Column({ children }: { children: ReactNode }) {
+  return <View style={{ flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center' }}>{children}</View>;
 }

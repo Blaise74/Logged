@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
-import { Backdrop } from '@/components/backdrop';
+import { Backdrop, Column } from '@/components/backdrop';
 import { C } from '@/constants/palette';
 import { AppearanceProvider, baseOf, useAppearance } from '@/lib/appearance';
 import { migrate } from '@/lib/db';
@@ -14,15 +14,18 @@ import { PlannedProvider } from '@/lib/use-planned';
 const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: 'transparent', card: C.nav, text: C.text, primary: C.cyan, border: C.line } };
 
 /** Every screen draws the chosen background under itself, so pushes slide a whole page in, background and all. */
-function WithBackdrop({ children }: { children: ReactNode }) {
+function WithBackdrop({ children, wide }: { children: ReactNode; wide?: boolean }) {
   const { appearance } = useAppearance();
   return (
     <View style={{ flex: 1 }}>
       <Backdrop appearance={appearance} />
-      {children}
+      {wide ? children : <Column>{children}</Column>}
     </View>
   );
 }
+
+/** Screens that use the whole width on iPad; the rest keep to a readable column. */
+const FULL_WIDTH = new Set(['(tabs)', 'me/wrapped']);
 
 /**
  * Night mode: a red filter over the whole app, so screens keep your night
@@ -41,7 +44,7 @@ function NightFilter() {
 function AppStack() {
   const { appearance } = useAppearance();
   return (
-          <Stack screenLayout={({ children }) => <WithBackdrop>{children}</WithBackdrop>} screenOptions={{ headerStyle: { backgroundColor: baseOf(appearance) }, headerTintColor: C.text, contentStyle: { backgroundColor: 'transparent' }, headerBackButtonDisplayMode: 'minimal' }}>
+          <Stack screenLayout={({ children, route }) => <WithBackdrop wide={FULL_WIDTH.has(route.name)}>{children}</WithBackdrop>} screenOptions={{ headerStyle: { backgroundColor: baseOf(appearance) }, headerTintColor: C.text, contentStyle: { backgroundColor: 'transparent' }, headerBackButtonDisplayMode: 'minimal' }}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Logbook' }} />
             <Stack.Screen name="dive/[id]" options={{ title: '' }} />
             <Stack.Screen name="dive/after/[id]" options={{ title: '' }} />

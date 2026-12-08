@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { TabBackdrop } from '@/components/backdrop';
+import { Column, TabBackdrop } from '@/components/backdrop';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -36,6 +36,7 @@ export default function Logbook() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top']}>
       <TabBackdrop />
+      <Column>
       <View style={{ paddingHorizontal: 20, paddingTop: 8, gap: 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <LoggedMark size={28} />
@@ -58,7 +59,7 @@ export default function Logbook() {
             </View>
           </View>
           {selected.samples.length > 1
-            ? <MiniProfile samples={selected.samples} width={width - 64} height={84} grid />
+            ? <MiniProfile samples={selected.samples} width={Math.min(width, 760) - 64} height={84} grid />
             : <View style={{ height: 84, justifyContent: 'center' }}><Muted>No depth profile for this dive.</Muted></View>}
           <Text style={{ color: C.cyan, fontSize: 13, fontWeight: '600' }}>Tap a dive below to preview it · tap here to open ›</Text>
         </Pressable>
@@ -101,6 +102,7 @@ export default function Logbook() {
           );
         }}
       />
+      </Column>
     </SafeAreaView>
   );
 }

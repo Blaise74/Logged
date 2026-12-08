@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { TabBackdrop } from '@/components/backdrop';
+import { Column, TabBackdrop } from '@/components/backdrop';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -167,6 +167,7 @@ export default function PlanScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top']}>
       <TabBackdrop />
+      <Column>
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 120, gap: 14 }} keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
         <Text style={ui.h1} accessibilityRole="header">Plan a dive</Text>
 
@@ -328,6 +329,7 @@ export default function PlanScreen() {
           </Card>
         )}
       </ScrollView>
+      </Column>
     </SafeAreaView>
   );
 }

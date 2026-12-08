@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { TabBackdrop } from '@/components/backdrop';
+import { Column, TabBackdrop } from '@/components/backdrop';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NavCard } from '@/components/nav-card';
@@ -21,6 +21,7 @@ export default function Me() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top']}>
       <TabBackdrop />
+      <Column>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <H1>Me</H1>
@@ -74,6 +75,7 @@ export default function Me() {
           </View>
         </Card>
       </ScrollView>
+      </Column>
     </SafeAreaView>
   );
 }

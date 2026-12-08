@@ -1,5 +1,5 @@
 import * as DocumentPicker from 'expo-document-picker';
-import { TabBackdrop } from '@/components/backdrop';
+import { Column, TabBackdrop } from '@/components/backdrop';
 import { File } from 'expo-file-system';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
@@ -60,6 +60,7 @@ export default function ImportScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top']}>
       <TabBackdrop />
+      <Column>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }}>
         <Muted>Bring dives in from any computer</Muted>
         <H1>Watches</H1>
@@ -97,6 +98,7 @@ export default function ImportScreen() {
         ))}
         <Muted>Direct Garmin sync with your personal Garmin API key is planned for a later version.</Muted>
       </ScrollView>
+      </Column>
     </SafeAreaView>
   );
 }
