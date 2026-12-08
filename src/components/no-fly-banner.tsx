@@ -1,16 +1,22 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { C } from '@/constants/palette';
 import { noFly } from '@/lib/dive-math';
 import type { Dive } from '@/lib/types';
+import { startSurfaceTimer, stopSurfaceTimer, surfaceTimerRunning, widgetsSupported } from '@/lib/widgets';
 
 /** Countdown to when it's safe to fly, following DAN's 12/18/24 hour guidance. Hidden when clear. */
 export function NoFlyBanner({ dives }: { dives: Dive[] }) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 30_000); return () => clearInterval(t); }, []);
+  const [live, setLive] = useState(() => surfaceTimerRunning());
   const nf = noFly(dives, now);
   if (!nf) return null;
+  const toggle = () => {
+    if (live) { stopSurfaceTimer(); setLive(false); }
+    else setLive(startSurfaceTimer(dives));
+  };
   const left = nf.clearAt.getTime() - now.getTime();
   const h = Math.floor(left / 3_600_000), m = Math.floor((left % 3_600_000) / 60_000);
   const frac = 1 - left / (nf.hours * 3_600_000);
@@ -27,6 +33,11 @@ export function NoFlyBanner({ dives }: { dives: Dive[] }) {
         <Text style={s.kicker}>No flying for</Text>
         <Text style={s.big}>{h} h {m} min</Text>
         <Text style={s.small}>Clear to fly {when} · {nf.hours} h {nf.reason}</Text>
+        {widgetsSupported ? (
+          <Pressable onPress={toggle} hitSlop={8} accessibilityRole="button" style={s.live}>
+            <Text style={s.liveText}>{live ? 'Stop Lock Screen timer' : 'Show timer on Lock Screen'}</Text>
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );
@@ -37,4 +48,6 @@ const s = StyleSheet.create({
   kicker: { color: C.sand, fontSize: 13, fontWeight: '600' },
   big: { color: C.text, fontSize: 24, fontWeight: '800' },
   small: { color: C.muted, fontSize: 13 },
+  live: { alignSelf: 'flex-start', marginTop: 8, minHeight: 32, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 16, borderWidth: 1, borderColor: C.sand },
+  liveText: { color: C.sand, fontSize: 13, fontWeight: '700' },
 });

@@ -97,6 +97,7 @@ export default function DiveScreen() {
 
       <NavCard href={{ pathname: '/dive/buddy/[id]', params: { id: d.id } }} title="Swap with a buddy"
         sub={d.signatures?.length ? `Signed by ${d.signatures.map((x) => x.name).join(', ')}` : 'Show a code, scan theirs, and sign each other\'s logs'} />
+      <NavCard href={{ pathname: '/dive/replay/[id]', params: { id: d.id } }} title="Replay in 3D" sub="Watch the dive play back, and turn it with your finger" />
       <NavCard href={{ pathname: '/dive/share/[id]', params: { id: d.id } }} title="Share this dive" sub="A picture card for Instagram, WhatsApp and friends" />
 
       {kits.length > 0 && (

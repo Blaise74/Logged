@@ -14,7 +14,8 @@
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "The dive map can show where you are next to your dive sites. Your location stays on your phone and is never shared.",
         "NSCameraUsageDescription": "Logged uses the camera to photograph your dive gear, its labels and your certification cards, and to scan a buddy's dive code."
-      }
+      },
+      "appleTeamId": "3G6KBB8H69"
     },
     "android": {
       "adaptiveIcon": {
@@ -65,7 +66,29 @@
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
         }
-      ]
+      ],
+      [
+        "expo-widgets",
+        {
+          "groupIdentifier": "group.app.logged.divelog",
+          "widgets": [
+            {
+              "name": "DiveStatus",
+              "displayName": "Dive status",
+              "description": "No-fly countdown, your last dive and total dives.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "@bacons/apple-targets"
     ],
     "experiments": {
       "typedRoutes": true,
