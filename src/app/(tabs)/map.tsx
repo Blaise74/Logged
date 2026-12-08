@@ -5,10 +5,11 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MiniProfile } from '@/components/mini-profile';
 import { SiteMap, UNDER_TABS } from '@/components/site-map';
-import { Muted, s as ui } from '@/components/ui';
+import { Button, Muted, s as ui } from '@/components/ui';
 import { C } from '@/constants/palette';
 import { fmtDuration } from '@/lib/dive-math';
-import { groupSites } from '@/lib/sites';
+import { groupSites, plannedSites } from '@/lib/sites';
+import { usePlanned } from '@/lib/use-planned';
 import type { Dive } from '@/lib/types';
 import { useDives } from '@/lib/use-dives';
 
@@ -16,7 +17,9 @@ const day = (d: Dive) => new Date(d.start).toLocaleDateString(undefined, { day: 
 
 export default function MapScreen() {
   const { dives } = useDives();
-  const { sites, unplaced } = useMemo(() => groupSites(dives), [dives]);
+  const { planned, setPlanSite } = usePlanned();
+  const { sites: dived, unplaced } = useMemo(() => groupSites(dives), [dives]);
+  const sites = useMemo(() => [...dived, ...plannedSites(planned)], [dived, planned]);
   const [key, setKey] = useState<string | null>(null);
   const site = sites.find((x) => x.key === key);
 
@@ -26,15 +29,39 @@ export default function MapScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top']}>
       <TabBackdrop />
       <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 10, gap: 2 }}>
-        <Text style={ui.h1} accessibilityRole="header">Dive map</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={ui.h1} accessibilityRole="header">Dive map</Text>
+          <Pressable onPress={() => router.push({ pathname: '/plan/site/[id]', params: { id: 'new' } })} accessibilityRole="button" hitSlop={8}
+            style={{ backgroundColor: C.card, borderRadius: 20, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center' }}>
+            <Text style={{ color: C.sand, fontSize: 15, fontWeight: '700' }}>★ Add a site</Text>
+          </Pressable>
+        </View>
         <Muted>
-          {sites.length} {sites.length === 1 ? 'site' : 'sites'} · {dives.length - unplaced} dives with a position
+          {dived.length} {dived.length === 1 ? 'site' : 'sites'} dived{planned.length ? ` · ${planned.length} to dive` : ''} · {dives.length - unplaced} dives with a position
           {unplaced ? ` · ${unplaced} without` : ''}
         </Muted>
       </View>
       <View style={{ flex: 1 }}>
         <SiteMap sites={sites} selected={key} onSelect={setKey} underTabs={UNDER_TABS} />
-        {site && (
+        {site?.planned && (
+          <View style={st.sheet}>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={st.title} numberOfLines={1}>★ {site.name}</Text>
+                <Muted>Want to dive{site.planned.depth !== undefined ? ` · about ${site.planned.depth} m` : ''}</Muted>
+              </View>
+              <Pressable onPress={close} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
+                <Text style={{ color: C.muted, fontSize: 20 }}>✕</Text>
+              </Pressable>
+            </View>
+            {site.planned.notes ? <Text style={{ color: C.soft, fontSize: 15, marginTop: 8 }} numberOfLines={3}>{site.planned.notes}</Text> : null}
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+              <View style={{ flex: 2 }}><Button title="Plan a dive here" onPress={() => { setPlanSite(site.key); close(); router.navigate('/plan'); }} /></View>
+              <View style={{ flex: 1 }}><Button title="Edit" kind="ghost" onPress={() => router.push({ pathname: '/plan/site/[id]', params: { id: site.planned!.id } })} /></View>
+            </View>
+          </View>
+        )}
+        {site && !site.planned && (
           <View style={st.sheet}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
               <View style={{ flex: 1 }}>

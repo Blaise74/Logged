@@ -31,6 +31,7 @@ Everything you put into ${APP}: dives and their depth profiles, dive sites and t
 ## When the app goes online
 Some features fetch information from other services. They see your phone’s internet address and the request, as any website would:
 - **Conditions forecast** (Plan tab): the position of the dive site you pick is sent to Open-Meteo (open-meteo.com) to get the weather and sea forecast.
+- **Adding a dive site**: when you search for a place, the words you type are sent to Photon (photon.komoot.io, run by Komoot) and, if that doesn't answer, to Open-Meteo's place search.
 - **Dive map**: on iPhone and iPad the map comes from Apple Maps. On Android it loads map pictures from OpenFreeMap (openfreemap.org) and the MapLibre map code from unpkg.com, for the area you look at.
 These services don’t receive your name, your dives or anything else from your logbook.
 
@@ -123,7 +124,7 @@ ${APP}, its name, logo, design and code belong to ${OWNER}. You may not copy or 
 Map data © OpenStreetMap contributors, available under the Open Database Licence (openstreetmap.org/copyright). Android map pictures are served by OpenFreeMap using OpenMapTiles. On iPhone and iPad, maps are provided by Apple Maps.
 
 ## Forecasts
-Weather and sea forecasts by Open-Meteo (open-meteo.com), under the CC BY 4.0 licence.
+Weather and sea forecasts by Open-Meteo (open-meteo.com), under the CC BY 4.0 licence. Place search by Photon (photon.komoot.io), using OpenStreetMap data.
 
 ## Software
 ${APP} is built with open-source software, including React Native, Expo and MapLibre GL JS, each under its own licence.

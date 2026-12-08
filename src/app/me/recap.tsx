@@ -67,7 +67,8 @@ export default function RecapScreen() {
         {!r.dives && <Muted>No dives logged in {r.year}.</Muted>}
       </Card>
 
-      {r.dives > 0 && <Button title="Share my year" onPress={share} />}
+      {r.dives > 0 && <Button title="Play my Wrapped" onPress={() => router.push({ pathname: '/me/wrapped', params: { year: String(year) } })} />}
+      {r.dives > 0 && <Button title="Share as text" kind="ghost" onPress={share} />}
     </ScrollView>
   );
 }

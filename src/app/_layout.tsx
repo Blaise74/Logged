@@ -1,6 +1,6 @@
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { Backdrop } from '@/components/backdrop';
@@ -9,6 +9,7 @@ import { AppearanceProvider, baseOf, useAppearance } from '@/lib/appearance';
 import { migrate } from '@/lib/db';
 import { DivesProvider } from '@/lib/use-dives';
 import { GearProvider } from '@/lib/use-gear';
+import { PlannedProvider } from '@/lib/use-planned';
 
 const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: 'transparent', card: C.nav, text: C.text, primary: C.cyan, border: C.line } };
 
@@ -23,6 +24,20 @@ function WithBackdrop({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Night mode: a red filter over the whole app, so screens keep your night
+ * vision on a dark boat deck. Multiply keeps blacks black and turns every
+ * colour into a shade of red.
+ */
+function NightFilter() {
+  const { night } = useAppearance();
+  if (!night) return null;
+  return (
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={[StyleSheet.absoluteFill, { backgroundColor: '#ff2a1a', mixBlendMode: 'multiply' }]} />
+  );
+}
+
 function AppStack() {
   const { appearance } = useAppearance();
   return (
@@ -30,6 +45,7 @@ function AppStack() {
             <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Logbook' }} />
             <Stack.Screen name="dive/[id]" options={{ title: '' }} />
             <Stack.Screen name="dive/after/[id]" options={{ title: '' }} />
+            <Stack.Screen name="dive/share/[id]" options={{ title: '' }} />
             <Stack.Screen name="life" options={{ title: '' }} />
             <Stack.Screen name="emergency" options={{ title: 'Emergency' }} />
             <Stack.Screen name="gear/index" options={{ title: '' }} />
@@ -37,6 +53,8 @@ function AppStack() {
             <Stack.Screen name="gear/item/[id]" options={{ title: '' }} />
             <Stack.Screen name="gear/kit/[id]" options={{ title: '' }} />
             <Stack.Screen name="gear/pack/[id]" options={{ title: '' }} />
+            <Stack.Screen name="plan/sites" options={{ title: '' }} />
+            <Stack.Screen name="plan/site/[id]" options={{ title: '' }} />
             <Stack.Screen name="settings/index" options={{ title: '' }} />
             <Stack.Screen name="settings/appearance" options={{ title: '' }} />
             <Stack.Screen name="legal/[doc]" options={{ title: '' }} />
@@ -45,6 +63,7 @@ function AppStack() {
             <Stack.Screen name="me/challenges" options={{ title: '' }} />
             <Stack.Screen name="me/recap" options={{ title: '' }} />
             <Stack.Screen name="me/trips" options={{ title: '' }} />
+            <Stack.Screen name="me/wrapped" options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }} />
           </Stack>
   );
 }
@@ -56,8 +75,13 @@ export default function RootLayout() {
         <AppearanceProvider>
           <DivesProvider>
             <GearProvider>
+            <PlannedProvider>
               <StatusBar style="light" />
-              <AppStack />
+              <View style={{ flex: 1 }}>
+                <AppStack />
+                <NightFilter />
+              </View>
+            </PlannedProvider>
             </GearProvider>
           </DivesProvider>
         </AppearanceProvider>

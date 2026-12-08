@@ -20,7 +20,7 @@ export interface Tank {
   gas?: Gas;
 }
 
-export type SourceKind = 'fit' | 'uddf' | 'subsurface' | 'manual';
+export type SourceKind = 'fit' | 'uddf' | 'subsurface' | 'manual' | 'buddy';
 
 export interface Dive {
   id: string;
@@ -50,6 +50,18 @@ export interface Dive {
   /** Minutes to add to the camera's clock so photos line up with the dive. */
   photoShiftMin?: number;
   voiceNote?: VoiceNote;
+  /** Buddies who signed this dive, by scanning codes in Logged. */
+  signatures?: Signature[];
+}
+
+/** A buddy's signature on a dive: their name and public key, and an Ed25519 signature over the dive's summary. */
+export interface Signature {
+  name: string;
+  /** Hex public key of the signer's phone. */
+  key: string;
+  sig: string;
+  /** When it was added to this log. */
+  at: string;
 }
 
 /** A photo kept with a dive. `file` is a path inside the app's documents folder. */

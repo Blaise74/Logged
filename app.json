@@ -12,7 +12,8 @@
       "bundleIdentifier": "app.logged.divelog",
       "supportsTablet": true,
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "The dive map can show where you are next to your dive sites. Your location stays on your phone and is never shared."
+        "NSLocationWhenInUseUsageDescription": "The dive map can show where you are next to your dive sites. Your location stays on your phone and is never shared.",
+        "NSCameraUsageDescription": "Logged uses the camera to photograph your dive gear, its labels and your certification cards, and to scan a buddy's dive code."
       }
     },
     "android": {
@@ -44,7 +45,7 @@
         "expo-image-picker",
         {
           "photosPermission": "Logged uses your photos to add pictures of your dives and your dive gear.",
-          "cameraPermission": "Logged uses the camera to photograph your dive gear, its labels and your certification cards.",
+          "cameraPermission": "Logged uses the camera to photograph your dive gear, its labels and your certification cards, and to scan a buddy's dive code.",
           "microphonePermission": "Logged records voice notes about your dive when you tap record."
         }
       ],
@@ -53,6 +54,16 @@
         {
           "microphonePermission": "Logged records voice notes about your dive when you tap record.",
           "enableBackgroundPlayback": false
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Logged uses the camera to photograph your dive gear, its labels and your certification cards, and to scan a buddy's dive code.",
+          "microphonePermission": "Logged records voice notes about your dive when you tap record.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
         }
       ]
     ],

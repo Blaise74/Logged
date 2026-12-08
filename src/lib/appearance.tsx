@@ -31,16 +31,20 @@ export function baseOf(a: Appearance): string {
   return COLOURS.find((c) => c.id === a.id)?.hex ?? COLOURS[0].hex;
 }
 
-const Ctx = createContext<{ appearance: Appearance; setAppearance: (a: Appearance) => void }>({
-  appearance: DEFAULT, setAppearance: () => {},
-});
+type Value = { appearance: Appearance; setAppearance: (a: Appearance) => void; night: boolean; setNight: (on: boolean) => void };
+const Ctx = createContext<Value>({ appearance: DEFAULT, setAppearance: () => {}, night: false, setNight: () => {} });
 
 export function AppearanceProvider({ children }: { children: ReactNode }) {
   const db = useSQLiteContext();
   const [appearance, set] = useState<Appearance>(DEFAULT);
-  useEffect(() => { getKv<Appearance>(db, 'appearance', DEFAULT).then(set); }, [db]);
+  const [night, setNightState] = useState(false);
+  useEffect(() => {
+    getKv<Appearance>(db, 'appearance', DEFAULT).then(set);
+    getKv<boolean>(db, 'night', false).then(setNightState);
+  }, [db]);
   const setAppearance = useCallback((a: Appearance) => { set(a); setKv(db, 'appearance', a); }, [db]);
-  return <Ctx.Provider value={{ appearance, setAppearance }}>{children}</Ctx.Provider>;
+  const setNight = useCallback((on: boolean) => { setNightState(on); setKv(db, 'night', on); }, [db]);
+  return <Ctx.Provider value={{ appearance, setAppearance, night, setNight }}>{children}</Ctx.Provider>;
 }
 
 export const useAppearance = () => useContext(Ctx);

@@ -95,6 +95,8 @@ export default function DiveScreen() {
         </ScrollView>
       )}
 
+      <NavCard href={{ pathname: '/dive/share/[id]', params: { id: d.id } }} title="Share this dive" sub="A picture card for Instagram, WhatsApp and friends" />
+
       {kits.length > 0 && (
         <Card>
           <H2>Gear kit</H2>

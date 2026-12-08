@@ -14,7 +14,7 @@ export { UNDER_TABS, type SiteMapProps };
 function mapHtml(sites: Site[], UNDER_TABS: number) {
   const features = sites.map((x) => ({
     type: 'Feature', id: sites.indexOf(x),
-    properties: { k: x.key, c: x.dives.length },
+    properties: { k: x.key, c: Math.max(1, x.dives.length), p: x.planned ? 1 : 0 },
     geometry: { type: 'Point', coordinates: [x.lon, x.lat] },
   }));
   return `<!DOCTYPE html><html><head>
@@ -50,7 +50,7 @@ m.on('load', () => {
   m.addSource('sites', { type: 'geojson', data });
   m.addLayer({ id: 'sites', type: 'circle', source: 'sites', paint: {
     'circle-radius': ['interpolate', ['linear'], ['sqrt', ['get', 'c']], 1, 7, 6, 18],
-    'circle-color': ['case', ['boolean', ['feature-state', 'on'], false], '${C.coral}', '${C.cyan}'],
+    'circle-color': ['case', ['boolean', ['feature-state', 'on'], false], '${C.coral}', ['==', ['get', 'p'], 1], '${C.sand}', '${C.cyan}'],
     'circle-opacity': 0.88,
     'circle-stroke-color': ['case', ['boolean', ['feature-state', 'on'], false], '#ffffff', '${C.bg}'],
     'circle-stroke-width': ['case', ['boolean', ['feature-state', 'on'], false], 3, 1.5],

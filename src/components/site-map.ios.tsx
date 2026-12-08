@@ -42,8 +42,8 @@ export function SiteMap({ sites, selected, onSelect, underTabs }: SiteMapProps) 
     id: x.key,
     coordinates: { latitude: x.lat, longitude: x.lon },
     title: x.name,
-    monogram: x.dives.length > 99 ? '99+' : String(x.dives.length),
-    tintColor: x.key === selected ? C.coral : '#1aa6b3',
+    ...(x.planned ? { systemImage: 'star.fill' } : { monogram: x.dives.length > 99 ? '99+' : String(x.dives.length) }),
+    tintColor: x.key === selected ? C.coral : x.planned ? C.sand : '#1aa6b3',
   })), [sites, selected]);
 
   useEffect(() => {

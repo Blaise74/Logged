@@ -1,4 +1,5 @@
 import type { Dive } from './types';
+import { plannedKey, type PlannedSite } from './use-planned';
 
 export interface Site {
   key: string;
@@ -7,6 +8,8 @@ export interface Site {
   lon: number;
   dives: Dive[]; // newest first
   deepest: number;
+  /** Set for a site you've added to dive later. */
+  planned?: PlannedSite;
 }
 
 const valid = (d: Dive) =>
@@ -47,4 +50,9 @@ export function groupSites(dives: Dive[]): { sites: Site[]; unplaced: number } {
   });
   sites.sort((a, b) => b.dives.length - a.dives.length);
   return { sites, unplaced };
+}
+
+/** Planned sites in the same shape as dived ones, for the map and the site picker. */
+export function plannedSites(planned: PlannedSite[]): Site[] {
+  return planned.map((p) => ({ key: plannedKey(p.id), name: p.name, lat: p.lat, lon: p.lon, dives: [], deepest: p.depth ?? 0, planned: p }));
 }
