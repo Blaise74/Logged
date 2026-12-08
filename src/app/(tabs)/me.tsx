@@ -30,6 +30,11 @@ export default function Me() {
         </Link>
 
         <NavCard href="/life" title="Life list" sub="Every species you've logged" badge={species ? `${species}` : undefined} />
+        <NavCard href="/me/recap" title="Year in review" sub={`Your ${new Date().getFullYear()} underwater`} />
+        <NavCard href="/me/trips" title="Trips" sub="Postcards from every dive trip" />
+        <NavCard href="/me/challenges" title="Challenges and badges" sub="Monthly goals and milestones" />
+        <NavCard href="/me/buddies" title="Buddies" sub="Everyone you've dived with" />
+        <NavCard href="/me/certs" title="Certifications" sub="Your cards, ready offline" />
         <NavCard href="/gear" title="Gear and settings" sub="Gear locker, kits, packing lists and service reminders" />
 
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
@@ -59,7 +64,6 @@ export default function Me() {
             ))}
           </View>
         </Card>
-        <Muted>Certifications, buddies and badges from the mockups come in the next versions.</Muted>
       </ScrollView>
     </SafeAreaView>
   );
