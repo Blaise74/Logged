@@ -10,10 +10,6 @@ binding = "DB"
 database_name = "logged"
 database_id = "REPLACE_WITH_D1_ID"
 
-[[r2_buckets]]
-binding = "FILES"
-bucket_name = "logged-files"
-
 # Cloudflare's own speech-to-text (Whisper) for voice notes.
 [ai]
 binding = "AI"

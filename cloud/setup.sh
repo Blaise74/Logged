@@ -11,13 +11,12 @@ npm install --silent
 echo "2/6  Logging in to Cloudflare (a browser window opens)"
 npx wrangler whoami >/dev/null 2>&1 || npx wrangler login
 
-echo "3/6  Making the database and file storage"
+echo "3/6  Making the database"
 if grep -q REPLACE_WITH_D1_ID wrangler.toml; then
   ID=$(npx wrangler d1 create logged 2>&1 | grep -oE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | head -1)
   [ -n "$ID" ] || { echo "Couldn't make the database. If it already exists, put its id in wrangler.toml."; exit 1; }
   sed -i.bak "s/REPLACE_WITH_D1_ID/$ID/" wrangler.toml && rm wrangler.toml.bak
 fi
-npx wrangler r2 bucket create logged-files 2>/dev/null || true
 npx wrangler d1 execute logged --remote --file=schema.sql
 
 echo "4/6  Making your admin password (for Pro for life and dive shops)"

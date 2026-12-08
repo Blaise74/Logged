@@ -12,7 +12,6 @@ import { authenticate, isKey, type Authed } from './auth';
  */
 export interface Env {
   DB: D1Database;
-  FILES: R2Bucket;
   AI: Ai;
   FEATURE_BACKUP: string; FEATURE_BUDDY: string; FEATURE_FISH: string; FEATURE_VOICE: string;
   FEATURE_GARMIN: string; FEATURE_STAMPS: string; FEATURE_HUAWEI: string;
@@ -42,6 +41,20 @@ export function features(env: Env): Record<Feature, boolean> {
     huawei: env.FEATURE_HUAWEI === '1' && !!env.HUAWEI_CLIENT_ID && !!env.HUAWEI_CLIENT_SECRET,
   };
 }
+
+/**
+ * Small files (dives sent from a computer, Garmin FIT files) live in the database,
+ * so Logged cloud needs no paid storage. D1 holds up to about 2 MB per file.
+ */
+const MAX_FILE = 1_900_000;
+const files = (env: Env) => ({
+  put: (key: string, data: ArrayBuffer) => env.DB.prepare('INSERT OR REPLACE INTO blobs (key, data, created) VALUES (?, ?, ?)').bind(key, data, Date.now()).run(),
+  get: async (key: string) => {
+    const row = await env.DB.prepare('SELECT data FROM blobs WHERE key = ?').bind(key).first<{ data: ArrayBuffer | number[] }>();
+    return row ? new Uint8Array(row.data as ArrayBuffer) : null;
+  },
+  delete: (key: string) => env.DB.prepare('DELETE FROM blobs WHERE key = ?').bind(key).run(),
+});
 
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -73,12 +86,12 @@ export default {
     ]);
     const drops = await env.DB.prepare('SELECT id FROM drops WHERE created < ?').bind(now - 3_600_000).all<{ id: string }>();
     for (const d of drops.results) {
-      await env.FILES.delete(`drops/${d.id}`);
+      await files(env).delete(`drops/${d.id}`);
       await env.DB.prepare('DELETE FROM drops WHERE id = ?').bind(d.id).run();
     }
     const old = await env.DB.prepare('SELECT id, r2key FROM garmin_files WHERE fetched = 1 AND created < ?').bind(now - 7 * 86_400_000).all<{ id: string; r2key: string }>();
     for (const f of old.results) {
-      await env.FILES.delete(f.r2key);
+      await files(env).delete(f.r2key);
       await env.DB.prepare('DELETE FROM garmin_files WHERE id = ?').bind(f.id).run();
     }
   },
@@ -144,10 +157,10 @@ function withCors(r: Response) {
 /** Holds an encrypted dive pack for up to an hour, until the phone scans the QR code and collects it. */
 async function dropPut(req: Request, env: Env) {
   const body = await req.arrayBuffer();
-  if (body.byteLength > 8_000_000) return fail(413, 'too many dives at once');
+  if (body.byteLength > MAX_FILE) return fail(413, 'too many dives at once');
   if (!body.byteLength) return fail(400, 'empty');
   const id = newId();
-  await env.FILES.put(`drops/${id}`, body);
+  await files(env).put(`drops/${id}`, body);
   await env.DB.prepare('INSERT INTO drops (id, created) VALUES (?, ?)').bind(id, Date.now()).run();
   return json({ id, expires: Date.now() + 3_600_000 });
 }
@@ -156,10 +169,9 @@ async function dropTake(env: Env, id: string) {
   if (!/^[0-9a-f]{24}$/.test(id)) return fail(400, 'bad id');
   const row = await env.DB.prepare('SELECT created FROM drops WHERE id = ?').bind(id).first<{ created: number }>();
   if (!row || Date.now() - row.created > 3_600_000) return fail(404, 'gone');
-  const obj = await env.FILES.get(`drops/${id}`);
-  if (!obj) return fail(404, 'gone');
-  const data = await obj.arrayBuffer();
-  await env.FILES.delete(`drops/${id}`);
+  const data = await files(env).get(`drops/${id}`);
+  if (!data) return fail(404, 'gone');
+  await files(env).delete(`drops/${id}`);
   await env.DB.prepare('DELETE FROM drops WHERE id = ?').bind(id).run();
   return new Response(data, { headers: { 'content-type': 'application/octet-stream' } });
 }
@@ -435,7 +447,9 @@ async function garminPush(req: Request, env: Env, ctx: ExecutionContext) {
       if (!r.ok) continue;
       const id = newId();
       const r2key = `garmin/${link.owner}/${id}.fit`;
-      await env.FILES.put(r2key, await r.arrayBuffer());
+      const buf = await r.arrayBuffer();
+      if (buf.byteLength > MAX_FILE) continue;
+      await files(env).put(r2key, buf);
       await env.DB.prepare('INSERT INTO garmin_files (id, owner, name, r2key, created) VALUES (?, ?, ?, ?, ?)')
         .bind(id, link.owner, f.activityName ?? f.summaryId ?? 'Garmin dive', r2key, Date.now()).run();
     }
@@ -453,10 +467,10 @@ async function garminFiles(env: Env, { key }: Authed) {
 async function garminFile(env: Env, { key }: Authed, id: string) {
   const row = await env.DB.prepare('SELECT r2key FROM garmin_files WHERE id = ? AND owner = ?').bind(id, key).first<{ r2key: string }>();
   if (!row) return fail(404, 'not found');
-  const obj = await env.FILES.get(row.r2key);
-  if (!obj) return fail(404, 'gone');
+  const data = await files(env).get(row.r2key);
+  if (!data) return fail(404, 'gone');
   await env.DB.prepare('UPDATE garmin_files SET fetched = 1 WHERE id = ?').bind(id).run();
-  return new Response(obj.body, { headers: { 'content-type': 'application/octet-stream' } });
+  return new Response(data, { headers: { 'content-type': 'application/octet-stream' } });
 }
 
 async function garminDisconnect(env: Env, { key }: Authed) {
@@ -466,8 +480,8 @@ async function garminDisconnect(env: Env, { key }: Authed) {
     const token = await garminToken(env, l);
     await fetch(GARMIN_REG, { method: 'DELETE', headers: { authorization: `Bearer ${token}` } }).catch(() => {});
   }
-  const files = await env.DB.prepare('SELECT r2key FROM garmin_files WHERE owner = ?').bind(key).all<{ r2key: string }>();
-  for (const f of files.results) await env.FILES.delete(f.r2key);
+  const held = await env.DB.prepare("SELECT r2key FROM garmin_files WHERE owner = ?").bind(key).all<{ r2key: string }>();
+  for (const f of held.results) await files(env).delete(f.r2key);
   await env.DB.batch([
     env.DB.prepare('DELETE FROM garmin_links WHERE owner = ?').bind(key),
     env.DB.prepare('DELETE FROM garmin_files WHERE owner = ?').bind(key),

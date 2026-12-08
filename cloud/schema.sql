@@ -85,3 +85,10 @@ CREATE TABLE IF NOT EXISTS drops (
   id TEXT PRIMARY KEY,
   created INTEGER NOT NULL
 );
+
+-- Small files: computer drops and Garmin FIT files (kept in the database, no paid storage needed).
+CREATE TABLE IF NOT EXISTS blobs (
+  key TEXT PRIMARY KEY,
+  data BLOB NOT NULL,
+  created INTEGER NOT NULL
+);
