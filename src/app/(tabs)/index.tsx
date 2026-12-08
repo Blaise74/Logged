@@ -41,7 +41,7 @@ export default function Logbook() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <LoggedMark size={28} />
           <Text style={{ color: C.cyan, fontWeight: '800', fontSize: 18 }}>logged</Text>
-          <Muted>· {dives.length} dives · {fmtDuration(total)} underwater</Muted>
+          <Muted style={{ flex: 1 }}>· {dives.length} dives · {fmtDuration(total)} underwater</Muted>
         </View>
         <Text style={ui.h1} accessibilityRole="header">Logbook</Text>
       </View>
@@ -88,7 +88,7 @@ export default function Logbook() {
             <Pressable style={[st.row, on && st.rowOn]} accessibilityRole="button" accessibilityState={{ selected: on }}
               accessibilityHint={on ? 'Opens the dive' : 'Shows its profile at the top'}
               onPress={() => (on ? open(d) : setSelectedId(d.id))} onLongPress={() => open(d)}>
-              <Text style={st.num}>#{d.number ?? '–'}</Text>
+              <Text style={st.num} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>#{d.number ?? '–'}</Text>
               <View style={{ flex: 1 }}>
                 <Text style={st.site} numberOfLines={1}>{d.site ?? 'Unnamed site'}</Text>
                 <Text style={st.meta} numberOfLines={1}>{dateLabel(d)}{d.source.device ? ` · ${d.source.device}` : ''}</Text>

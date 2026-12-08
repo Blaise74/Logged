@@ -74,7 +74,7 @@ export function LogbookPage({ d }: { d: Dive }) {
           <View style={{ gap: 2, width: 112 }}>
             <Text style={st.big}>{tank?.sizeL ? `${tank.sizeL} L` : '—'}</Text>
             <Text style={st.sub}>{log.tankMaterial ?? 'Material not logged'}</Text>
-            {s !== undefined ? <Text style={st.sub}>Air use {s} L/min</Text> : null}
+            {s !== undefined ? <Text style={st.sub}>{`Air use ${s}\u00a0L\u2060/\u2060min`}</Text> : null}
           </View>
           <View style={{ flex: 1, gap: 8 }}>
             <Gauge label="Start" bar={tank?.startBar} />
