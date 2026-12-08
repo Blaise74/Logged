@@ -95,6 +95,8 @@ export default function DiveScreen() {
         </ScrollView>
       )}
 
+      <NavCard href={{ pathname: '/dive/buddy/[id]', params: { id: d.id } }} title="Swap with a buddy"
+        sub={d.signatures?.length ? `Signed by ${d.signatures.map((x) => x.name).join(', ')}` : 'Show a code, scan theirs, and sign each other\'s logs'} />
       <NavCard href={{ pathname: '/dive/share/[id]', params: { id: d.id } }} title="Share this dive" sub="A picture card for Instagram, WhatsApp and friends" />
 
       {kits.length > 0 && (

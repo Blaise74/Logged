@@ -41,6 +41,8 @@ export default function BuddiesScreen() {
         <Muted>{list.length} {list.length === 1 ? 'buddy' : 'buddies'} from your log</Muted>
         <Text style={ui.h1} accessibilityRole="header">Buddies</Text>
       </View>
+      <Button title="Scan a buddy's dive" onPress={() => router.push('/buddy/scan')} />
+      <Muted>To sign a dive for your buddy, open the dive and tap Swap with a buddy.</Muted>
 
       {!top ? (
         <Card><Muted>No buddies yet. Add a buddy when you edit a dive, and everyone you dive with shows up here.</Muted></Card>

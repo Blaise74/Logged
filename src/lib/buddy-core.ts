@@ -71,7 +71,8 @@ export function encode(d: Dive, name: string, secretHex: string, keyHex: string)
       sp: d.species?.length ? d.species : undefined, b: d.buddy, p, pi,
     },
   };
-  return PREFIX + JSON.stringify(payload);
+  // ASCII only, so every scanner reads names like Cédric the same way.
+  return PREFIX + JSON.stringify(payload).replace(/[\u007f-\uffff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
 }
 
 export type Decoded = { ok: true; payload: Payload; dive: Omit<Dive, 'id'>; verified: boolean } | { ok: false; reason: string };

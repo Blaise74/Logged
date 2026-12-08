@@ -46,6 +46,8 @@ function AppStack() {
             <Stack.Screen name="dive/[id]" options={{ title: '' }} />
             <Stack.Screen name="dive/after/[id]" options={{ title: '' }} />
             <Stack.Screen name="dive/share/[id]" options={{ title: '' }} />
+            <Stack.Screen name="dive/buddy/[id]" options={{ title: '' }} />
+            <Stack.Screen name="buddy/scan" options={{ title: '' }} />
             <Stack.Screen name="life" options={{ title: '' }} />
             <Stack.Screen name="emergency" options={{ title: 'Emergency' }} />
             <Stack.Screen name="gear/index" options={{ title: '' }} />

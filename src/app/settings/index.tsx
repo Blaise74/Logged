@@ -1,13 +1,20 @@
 import Constants from 'expo-constants';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useEffect, useState } from 'react';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { C } from '@/constants/palette';
 import { NavCard } from '@/components/nav-card';
-import { Card, H2, Muted, s as ui } from '@/components/ui';
+import { Card, Field, H2, Muted, s as ui } from '@/components/ui';
+import { getKv } from '@/lib/db';
+import { setDiverName } from '@/lib/identity';
 import { COLOURS, useAppearance, WALLPAPERS } from '@/lib/appearance';
 import { OWNER } from '@/lib/legal';
 
 export default function SettingsScreen() {
   const { appearance, night, setNight } = useAppearance();
+  const db = useSQLiteContext();
+  const [name, setName] = useState('');
+  useEffect(() => { getKv<string>(db, 'diverName', '').then(setName); }, [db]);
   const current = appearance.kind === 'photo' ? 'My photo' : (appearance.kind === 'wallpaper' ? WALLPAPERS : COLOURS).find((x) => x.id === appearance.id)?.name;
   return (
     <ScrollView style={{ flex: 1, backgroundColor: 'transparent' }} contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 48 }}>
@@ -21,6 +28,10 @@ export default function SettingsScreen() {
           </View>
           <Switch value={night} onValueChange={setNight} accessibilityLabel="Night mode" trackColor={{ true: C.coral }} />
         </View>
+      </Card>
+      <Card>
+        <H2>Your name</H2>
+        <Field label="Shown on dives you sign for a buddy" value={name} onChange={(v) => { setName(v); setDiverName(db, v); }} placeholder="e.g. Blaise Shawe" />
       </Card>
       <Card>
         <H2>Works offline</H2>

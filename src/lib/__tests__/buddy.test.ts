@@ -44,3 +44,10 @@ test('matches the same dive and adds a signature once', () => {
   assert.equal(twice.signatures?.length, 1);
   assert.equal(twice.buddy, 'Roxy, Blaise');
 });
+
+test('names with accents survive as ASCII', () => {
+  const code = encode({ ...dive, site: 'Récif' }, 'Cédric', me.secret, me.key);
+  assert.ok(/^[\x20-\x7e]+$/.test(code));
+  const r = decode(code);
+  assert.ok(r.ok && r.verified && r.payload.n === 'Cédric' && r.dive.site === 'Récif');
+});
