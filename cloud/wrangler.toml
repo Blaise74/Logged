@@ -4,11 +4,13 @@ name = "logged-cloud"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
 
 [[d1_databases]]
 binding = "DB"
 database_name = "logged"
-database_id = "REPLACE_WITH_D1_ID"
+database_id = "d491e091-8bc0-4b4a-aaa6-471bb3bff4f9"
 
 # Cloudflare's own speech-to-text (Whisper) for voice notes.
 [ai]

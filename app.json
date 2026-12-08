@@ -139,7 +139,10 @@
       "reactCompiler": true
     },
     "extra": {
-      "testerUnlock": true
+      "testerUnlock": true,
+      "cloud": {
+        "url": "https://logged-cloud.blaise-646.workers.dev"
+      }
     }
   }
 }

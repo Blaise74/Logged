@@ -20,10 +20,8 @@ fi
 npx wrangler d1 execute logged --remote --file=schema.sql
 
 echo "4/6  Making your admin password (for Pro for life and dive shops)"
-if [ ! -f .admin-token ]; then
-  openssl rand -hex 24 > .admin-token
-  npx wrangler secret put ADMIN_TOKEN < .admin-token
-fi
+[ -f .admin-token ] || openssl rand -hex 24 > .admin-token
+npx wrangler secret put ADMIN_TOKEN < .admin-token
 
 echo "5/6  Putting Logged cloud online"
 URL=$(npx wrangler deploy 2>&1 | tee /dev/stderr | grep -oE 'https://[a-z0-9.-]+\.workers\.dev' | head -1)
