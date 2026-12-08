@@ -2,12 +2,14 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Button, Card, Chip, Field, H2, Muted, Row } from '@/components/ui';
 import { C } from '@/constants/palette';
 import { cleanDate, num, today } from '@/lib/dates';
 import { newId } from '@/lib/db';
+import { categoryOf, lookUp, nameOf, serviceOf, type CatalogEntry } from '@/lib/gear-catalog';
 import { CATEGORIES, diveCount, divesSinceService, monthYear, serviceState, type GearCategory, type GearItem } from '@/lib/gear';
+import { mediaUri } from '@/lib/media';
 import { useDives } from '@/lib/use-dives';
 import { deletePhoto, keepPhoto, useGear } from '@/lib/use-gear';
 
@@ -40,6 +42,24 @@ export default function GearItemScreen() {
   const [problem, setProblem] = useState<string | null>(null);
   const set = (patch: Partial<typeof f>) => setF((x) => ({ ...x, ...patch }));
 
+  // Look gear up as the name is typed: the diver's own items first, then the built-in catalogue.
+  const [looking, setLooking] = useState(false);
+  const mine: CatalogEntry[] = items.filter((i) => i.id !== id && i.model)
+    .map((i) => ({ brand: i.brand || 'Generic', model: i.model!, category: i.category }));
+  const hits = looking ? lookUp(f.name, mine) : [];
+  const pick = (e: CatalogEntry) => {
+    const svc = serviceOf(e);
+    set({
+      name: nameOf(e),
+      brand: e.brand === 'Generic' ? f.brand : e.brand,
+      model: e.model,
+      category: categoryOf(e),
+      everyDives: f.everyDives || (svc?.everyDives ? String(svc.everyDives) : ''),
+      everyMonths: f.everyMonths || (svc?.everyMonths ? String(svc.everyMonths) : ''),
+    });
+    setLooking(false);
+  };
+
   const count = existing ? diveCount(existing, kits, dives) : num(f.prior) ?? 0;
 
   const pickPhoto = async (camera: boolean) => {
@@ -70,7 +90,7 @@ export default function GearItemScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!isNew && !existing) return <View style={{ flex: 1, backgroundColor: C.bg, padding: 20 }}><Muted>This item is no longer in your locker.</Muted></View>;
+  if (!isNew && !existing) return <View style={{ flex: 1, backgroundColor: 'transparent', padding: 20 }}><Muted>This item is no longer in your locker.</Muted></View>;
 
   const save = async () => {
     if (!f.name.trim()) { setProblem('Give it a name first, like "Regulator set".'); return; }
@@ -108,12 +128,12 @@ export default function GearItemScreen() {
   const st = draft ? serviceState(draft, since, today()) : null;
 
   return (
-    <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 48 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
+    <ScrollView style={{ backgroundColor: 'transparent' }} contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 48 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
       <Stack.Screen options={{ title: isNew ? 'New gear' : existing!.name }} />
 
       <Card style={{ alignItems: 'center' }}>
         {f.photo
-          ? <Image source={{ uri: f.photo }} style={{ width: 200, height: 200, borderRadius: 16 }} contentFit="cover" accessibilityLabel="Photo of this item" />
+          ? <Image source={{ uri: mediaUri(f.photo) }} style={{ width: 200, height: 200, borderRadius: 16 }} contentFit="cover" accessibilityLabel="Photo of this item" />
           : <Muted style={{ textAlign: 'center' }}>Add a photo of the item or its label, so you have the serial number for insurance and customs.</Muted>}
         <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch' }}>
           <View style={{ flex: 1 }}><Button title="Take photo" onPress={() => pickPhoto(true)} /></View>
@@ -125,7 +145,21 @@ export default function GearItemScreen() {
       {problem ? <Text style={{ color: C.coral, fontSize: 15 }}>{problem}</Text> : null}
 
       <Card>
-        <Field label="Name" value={f.name} onChange={(v) => set({ name: v })} placeholder="Regulator set" />
+        <Field label="Name" value={f.name} onChange={(v) => { set({ name: v }); setLooking(true); }} placeholder="Start typing, e.g. Perdix or XTX50" />
+        {looking && hits.length > 0 && (
+          <View style={{ gap: 6 }}>
+            {hits.map((e) => (
+              <Pressable key={`${e.brand}|${e.model}`} onPress={() => pick(e)} accessibilityRole="button" accessibilityLabel={`Use ${nameOf(e)}`}
+                style={{ backgroundColor: C.cardHi, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: C.text, fontSize: 16, fontWeight: '600' }}>{nameOf(e)}</Text>
+                  <Muted>{e.kind ?? 'In your locker'}</Muted>
+                </View>
+                <Text style={{ color: C.cyan, fontSize: 15, fontWeight: '600' }}>Use</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
         <Muted>Type</Muted>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {CATEGORIES.map((c) => <Chip key={c.key} label={c.label} on={f.category === c.key} onPress={() => set({ category: c.key })} />)}
@@ -160,7 +194,7 @@ export default function GearItemScreen() {
 
       <Card>
         <H2>Service</H2>
-        <Muted>Fill in either or both. Logged warns you by whichever comes first.</Muted>
+        <Muted>Fill in either or both. Logged warns you by whichever comes first. Picking from the list fills in a typical interval; your manual has the final say.</Muted>
         <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
           <Field label="Every … dives" value={f.everyDives} onChange={(v) => set({ everyDives: v })} keyboard="number-pad" placeholder="e.g. 100" />
           <Field label="Every … months" value={f.everyMonths} onChange={(v) => set({ everyMonths: v })} keyboard="number-pad" placeholder="e.g. 12" />

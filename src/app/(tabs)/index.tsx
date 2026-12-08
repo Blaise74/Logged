@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { TabBackdrop } from '@/components/backdrop';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -33,7 +34,8 @@ export default function Logbook() {
   const open = (d: Dive) => router.push({ pathname: '/dive/[id]', params: { id: d.id } });
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top']}>
+      <TabBackdrop />
       <View style={{ paddingHorizontal: 20, paddingTop: 8, gap: 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <LoggedMark size={28} />

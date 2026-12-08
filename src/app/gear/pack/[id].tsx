@@ -16,7 +16,7 @@ export default function PackScreen() {
   const [extra, setExtra] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  if (!p) return <View style={{ flex: 1, backgroundColor: C.bg, padding: 20 }}><Muted>This packing list has been removed.</Muted></View>;
+  if (!p) return <View style={{ flex: 1, backgroundColor: 'transparent', padding: 20 }}><Muted>This packing list has been removed.</Muted></View>;
 
   const save = (patch: Partial<PackList>) => savePack({ ...p, ...patch });
   const pr = packProgress(p, items);
@@ -27,7 +27,7 @@ export default function PackScreen() {
     save({ packedIds: p.packedIds.includes(itemId) ? p.packedIds.filter((x) => x !== itemId) : [...p.packedIds, itemId] });
 
   return (
-    <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 48 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
+    <ScrollView style={{ backgroundColor: 'transparent' }} contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 48 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
       <Stack.Screen options={{ title: p.name }} />
 
       <View style={{ flexDirection: 'row', gap: 10 }}>

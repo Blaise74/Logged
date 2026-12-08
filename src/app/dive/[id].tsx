@@ -2,11 +2,14 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
+import { Image } from 'expo-image';
+import { NavCard } from '@/components/nav-card';
 import { ProfileChart } from '@/components/profile-chart';
 import { Button, Card, Chip, H1, H2, Muted, Row, Tile } from '@/components/ui';
 import { C } from '@/constants/palette';
 import { deleteDive, saveDive } from '@/lib/db';
 import { fastAscents, safetyStopSec, sac } from '@/lib/dive-math';
+import { discard, mediaUri } from '@/lib/media';
 import { useDives } from '@/lib/use-dives';
 import { useGear } from '@/lib/use-gear';
 
@@ -20,7 +23,7 @@ export default function DiveScreen() {
   const [form, setForm] = useState({ site: '', buddy: '', notes: '', species: '' });
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  if (!d) return <View style={{ flex: 1, backgroundColor: C.bg, padding: 20 }}><Muted>Dive not found.</Muted></View>;
+  if (!d) return <View style={{ flex: 1, backgroundColor: 'transparent', padding: 20 }}><Muted>Dive not found.</Muted></View>;
 
   const when = new Date(d.start).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const s = sac(d);
@@ -46,7 +49,7 @@ export default function DiveScreen() {
   };
 
   return (
-    <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 48 }}>
+    <ScrollView style={{ backgroundColor: 'transparent' }} contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 48 }}>
       <Stack.Screen options={{ title: `Dive #${d.number ?? ''}` }} />
       <View>
         <Muted>{when}{d.source.device ? ` · ${d.source.device}` : ''}</Muted>
@@ -76,6 +79,21 @@ export default function DiveScreen() {
         </Text>
         <Muted>A smarter AI debrief that compares this dive with your history comes in a later version.</Muted>
       </Card>
+
+      <NavCard href={{ pathname: '/dive/after/[id]', params: { id: d.id } }} title="Photos and voice notes"
+        sub={[
+          d.photos?.length ? `${d.photos.length} photo${d.photos.length > 1 ? 's' : ''}` : '',
+          d.voiceNote ? 'voice note' : '',
+          d.species?.length ? `${d.species.length} species` : '',
+        ].filter(Boolean).join(' · ') || 'Add photos, a voice note and what you saw'} />
+      {!!d.photos?.length && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          {d.photos.map((p) => (
+            <Image key={p.id} source={{ uri: mediaUri(p.file) }} style={{ width: 88, height: 88, borderRadius: 12 }} contentFit="cover"
+              accessibilityLabel={p.caption || 'Dive photo'} />
+          ))}
+        </ScrollView>
+      )}
 
       {kits.length > 0 && (
         <Card>
@@ -121,8 +139,12 @@ export default function DiveScreen() {
 
       {confirmDelete ? (
         <Card style={{ borderColor: C.coral, borderWidth: 1 }}>
-          <Text style={{ color: C.text, fontSize: 15 }}>Delete this dive from your log? This can't be undone.</Text>
-          <Button title="Delete dive" onPress={async () => { await deleteDive(db, d.id); await reload(); router.back(); }} />
+          <Text style={{ color: C.text, fontSize: 15 }}>Delete this dive from your log? This can&apos;t be undone.</Text>
+          <Button title="Delete dive" onPress={async () => {
+            d.photos?.forEach((p) => discard(p.file));
+            if (d.voiceNote) discard(d.voiceNote.file);
+            await deleteDive(db, d.id); await reload(); router.back();
+          }} />
           <Button title="Keep it" kind="ghost" onPress={() => setConfirmDelete(false)} />
         </Card>
       ) : (

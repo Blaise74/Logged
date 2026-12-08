@@ -1,4 +1,5 @@
 import * as DocumentPicker from 'expo-document-picker';
+import { TabBackdrop } from '@/components/backdrop';
 import { File } from 'expo-file-system';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
@@ -57,7 +58,8 @@ export default function ImportScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top']}>
+      <TabBackdrop />
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }}>
         <Muted>Bring dives in from any computer</Muted>
         <H1>Watches</H1>

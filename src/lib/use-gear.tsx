@@ -1,7 +1,7 @@
-import { Directory, File, Paths } from 'expo-file-system';
 import { useSQLiteContext } from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { allDocs, deleteDoc, getKv, newId, saveDoc, setKv } from './db';
+import { allDocs, deleteDoc, getKv, saveDoc, setKv } from './db';
+import { discard, keep } from './media';
 import type { GearItem, Kit, PackList } from './gear';
 
 interface GearCtx {
@@ -72,20 +72,5 @@ export function useGear() {
 }
 
 /** Copy a picked or camera photo into the app's own documents so it survives cache clean-ups. */
-export function keepPhoto(uri: string): string {
-  const dir = new Directory(Paths.document, 'gear');
-  dir.create({ idempotent: true, intermediates: true });
-  const ext = uri.split('?')[0].split('.').pop()?.toLowerCase();
-  const dest = new File(dir, `${newId()}.${ext && ext.length <= 4 ? ext : 'jpg'}`);
-  new File(uri).copy(dest);
-  return dest.uri;
-}
-
-export function deletePhoto(uri: string) {
-  try {
-    const f = new File(uri);
-    if (f.exists) f.delete();
-  } catch {
-    // Already gone.
-  }
-}
+export const keepPhoto = (uri: string) => keep(uri, 'gear');
+export const deletePhoto = discard;

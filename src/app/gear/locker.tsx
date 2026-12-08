@@ -1,3 +1,4 @@
+import { mediaUri } from '@/lib/media';
 import { Image } from 'expo-image';
 import { Link, router } from 'expo-router';
 import { useState } from 'react';
@@ -38,7 +39,7 @@ export default function Locker() {
       <Link key={i.id} href={{ pathname: '/gear/item/[id]', params: { id: i.id } }} asChild>
         <Pressable accessibilityRole="link" style={{ flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 10, borderTopWidth: 1, borderTopColor: C.line }}>
           {i.photo
-            ? <Image source={{ uri: i.photo }} style={{ width: 48, height: 48, borderRadius: 10 }} contentFit="cover" accessibilityIgnoresInvertColors />
+            ? <Image source={{ uri: mediaUri(i.photo) }} style={{ width: 48, height: 48, borderRadius: 10 }} contentFit="cover" accessibilityIgnoresInvertColors />
             : <View style={{ width: 48, height: 48, borderRadius: 10, backgroundColor: C.cardHi }} />}
           <View style={{ flex: 1 }}>
             <Text style={{ color: C.text, fontSize: 16, fontWeight: '600' }}>{i.name}</Text>
@@ -52,7 +53,7 @@ export default function Locker() {
   };
 
   return (
-    <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 48 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
+    <ScrollView style={{ backgroundColor: 'transparent' }} contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 48 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
       <View>
         <Muted>{items.length} {items.length === 1 ? 'item' : 'items'} · {kits.length} {kits.length === 1 ? 'kit' : 'kits'}</Muted>
         <H1>Gear locker</H1>

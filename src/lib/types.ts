@@ -46,6 +46,25 @@ export interface Dive {
   rating?: number;
   /** Gear kit used on this dive; every item in it gets the dive counted. */
   kitId?: string;
+  photos?: DivePhoto[];
+  /** Minutes to add to the camera's clock so photos line up with the dive. */
+  photoShiftMin?: number;
+  voiceNote?: VoiceNote;
+}
+
+/** A photo kept with a dive. `file` is a path inside the app's documents folder. */
+export interface DivePhoto {
+  id: string;
+  file: string;
+  /** When the camera says it was taken, ISO 8601. */
+  takenAt?: string;
+  caption?: string;
+}
+
+export interface VoiceNote {
+  file: string;
+  durationSec: number;
+  recordedAt: string;
 }
 
 /** A dive as a parser returns it, before the app gives it an id. */

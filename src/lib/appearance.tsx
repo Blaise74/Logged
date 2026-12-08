@@ -1,0 +1,44 @@
+import { useSQLiteContext } from 'expo-sqlite';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { getKv, setKv } from './db';
+
+/** Solid backgrounds. All dark, so the light text keeps its contrast. */
+export const COLOURS = [
+  { id: 'ocean', name: 'Ocean', hex: '#061826' },
+  { id: 'midnight', name: 'Midnight', hex: '#05070c' },
+  { id: 'teal', name: 'Deep teal', hex: '#04201f' },
+  { id: 'abyss', name: 'Abyss', hex: '#120a24' },
+  { id: 'kelp', name: 'Kelp', hex: '#0a1a10' },
+  { id: 'slate', name: 'Slate', hex: '#12171d' },
+] as const;
+
+export const WALLPAPERS = [
+  { id: 'rays', name: 'Sun rays', base: '#06263a' },
+  { id: 'reef', name: 'Reef', base: '#062a30' },
+  { id: 'night', name: 'Night dive', base: '#03060b' },
+  { id: 'kelpforest', name: 'Kelp forest', base: '#071c14' },
+  { id: 'bubbles', name: 'Bubbles', base: '#071a2c' },
+] as const;
+
+export type Appearance = { kind: 'colour'; id: string } | { kind: 'wallpaper'; id: string };
+const DEFAULT: Appearance = { kind: 'colour', id: 'ocean' };
+
+/** The flat colour behind headers and under a wallpaper. */
+export function baseOf(a: Appearance): string {
+  if (a.kind === 'wallpaper') return WALLPAPERS.find((w) => w.id === a.id)?.base ?? COLOURS[0].hex;
+  return COLOURS.find((c) => c.id === a.id)?.hex ?? COLOURS[0].hex;
+}
+
+const Ctx = createContext<{ appearance: Appearance; setAppearance: (a: Appearance) => void }>({
+  appearance: DEFAULT, setAppearance: () => {},
+});
+
+export function AppearanceProvider({ children }: { children: ReactNode }) {
+  const db = useSQLiteContext();
+  const [appearance, set] = useState<Appearance>(DEFAULT);
+  useEffect(() => { getKv<Appearance>(db, 'appearance', DEFAULT).then(set); }, [db]);
+  const setAppearance = useCallback((a: Appearance) => { set(a); setKv(db, 'appearance', a); }, [db]);
+  return <Ctx.Provider value={{ appearance, setAppearance }}>{children}</Ctx.Provider>;
+}
+
+export const useAppearance = () => useContext(Ctx);

@@ -1,4 +1,5 @@
 import { useSQLiteContext } from 'expo-sqlite';
+import { TabBackdrop } from '@/components/backdrop';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -141,7 +142,8 @@ export default function PlanScreen() {
   const v = c ? verdict(c) : undefined;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top']}>
+      <TabBackdrop />
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 120, gap: 14 }} keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
         <View style={{ gap: 2 }}>
           <Muted>{SLOTS.find((x) => x.id === p.slot)?.label}{site ? ` · ${site.name}` : ''}</Muted>

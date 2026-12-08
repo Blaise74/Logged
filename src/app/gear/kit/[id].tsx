@@ -15,7 +15,7 @@ export default function KitScreen() {
   const [name, setName] = useState(kit?.name ?? '');
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  if (!kit) return <View style={{ flex: 1, backgroundColor: C.bg, padding: 20 }}><Muted>This kit has been removed.</Muted></View>;
+  if (!kit) return <View style={{ flex: 1, backgroundColor: 'transparent', padding: 20 }}><Muted>This kit has been removed.</Muted></View>;
 
   const toggle = (itemId: string) =>
     saveKit({ ...kit, itemIds: kit.itemIds.includes(itemId) ? kit.itemIds.filter((x) => x !== itemId) : [...kit.itemIds, itemId] });
@@ -23,7 +23,7 @@ export default function KitScreen() {
   const weight = weightOf(kit.itemIds, items);
 
   return (
-    <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 48 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
+    <ScrollView style={{ backgroundColor: 'transparent' }} contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 48 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
       <Stack.Screen options={{ title: kit.name }} />
       <Card>
         <Field label="Kit name" value={name} onChange={setName} placeholder="Tropical kit" />

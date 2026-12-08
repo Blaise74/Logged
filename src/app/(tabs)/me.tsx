@@ -1,9 +1,12 @@
 import { Link } from 'expo-router';
+import { TabBackdrop } from '@/components/backdrop';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { NavCard } from '@/components/nav-card';
 import { Card, H1, H2, Muted, Tile } from '@/components/ui';
 import { C } from '@/constants/palette';
 import { stats } from '@/lib/dive-math';
+import { lifeList } from '@/lib/species';
 import { useDives } from '@/lib/use-dives';
 
 const MONTHS = 'JFMAMJJASOND';
@@ -13,9 +16,11 @@ export default function Me() {
   const s = stats(dives);
   const hours = Math.round(s.totalSec / 3600);
   const top = Math.max(1, ...s.byMonth.map((m) => m.count));
+  const species = lifeList(dives).length;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top']}>
+      <TabBackdrop />
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }}>
         <H1>Me</H1>
         <Link href="/emergency" asChild>
@@ -24,15 +29,8 @@ export default function Me() {
           </Pressable>
         </Link>
 
-        <Link href="/gear" asChild>
-          <Pressable accessibilityRole="link" style={{ backgroundColor: C.card, borderRadius: 16, padding: 16, flexDirection: 'row', alignItems: 'center', minHeight: 64 }}>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: C.text, fontSize: 17, fontWeight: '700' }}>Gear and settings</Text>
-              <Muted>Gear locker, kits, packing lists and service reminders</Muted>
-            </View>
-            <Text style={{ color: C.muted, fontSize: 24 }}>›</Text>
-          </Pressable>
-        </Link>
+        <NavCard href="/life" title="Life list" sub="Every species you've logged" badge={species ? `${species}` : undefined} />
+        <NavCard href="/gear" title="Gear and settings" sub="Gear locker, kits, packing lists and service reminders" />
 
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
           <Text style={{ color: C.cyan, fontSize: 64, fontWeight: '800' }}>{hours} h</Text>
