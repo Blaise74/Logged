@@ -3,11 +3,11 @@ import { TabBackdrop } from '@/components/backdrop';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { HeaderButton, TabHeader } from '@/components/app-header';
 import { MiniProfile } from '@/components/mini-profile';
 import { MAP_VIEWS, SiteMap, UNDER_TABS, type MapView } from '@/components/site-map';
-import { Button, Muted, s as ui } from '@/components/ui';
-import { C } from '@/constants/palette';
+import { Button, Muted } from '@/components/ui';
+import { C, themed } from '@/constants/palette';
 import { getKv, setKv } from '@/lib/db';
 import { fmtDuration } from '@/lib/dive-math';
 import { groupSites, plannedSites } from '@/lib/sites';
@@ -35,20 +35,13 @@ export default function MapScreen() {
   const pick = (v: MapView) => { setView(v); setPicking(false); setKv(db, 'mapView', v); };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top']}>
+    <View style={{ flex: 1 }}>
       <TabBackdrop />
-      <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 10, gap: 2 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text style={[ui.h1, { flex: 1 }]} accessibilityRole="header">Dive map</Text>
-          <Pressable onPress={() => setPicking((x) => !x)} accessibilityRole="button" accessibilityLabel="Map view" accessibilityState={{ expanded: picking }} hitSlop={6}
-            style={{ backgroundColor: C.card, borderRadius: 20, width: 40, height: 40, alignItems: 'center', justifyContent: 'center', marginRight: 8 }}>
-            <LayersIcon />
-          </Pressable>
-          <Pressable onPress={() => router.push({ pathname: '/plan/site/[id]', params: { id: 'new' } })} accessibilityRole="button" hitSlop={8}
-            style={{ backgroundColor: C.card, borderRadius: 20, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center' }}>
-            <Text style={{ color: C.sand, fontSize: 15, fontWeight: '700' }}>★ Add a site</Text>
-          </Pressable>
-        </View>
+      <TabHeader title="Dive map" actions={<>
+        <HeaderButton icon="layers" label="Map view" on={picking} onPress={() => setPicking((x) => !x)} />
+        <HeaderButton icon="star" label="Add a site to dive" onPress={() => router.push({ pathname: '/plan/site/[id]', params: { id: 'new' } })} />
+      </>} />
+      <View style={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 10 }}>
         <Muted>
           {dived.length} {dived.length === 1 ? 'site' : 'sites'} dived{planned.length ? ` · ${planned.length} to dive` : ''} · {dives.length - unplaced} dives with a position
           {unplaced ? ` · ${unplaced} without` : ''}
@@ -122,7 +115,7 @@ export default function MapScreen() {
           </View>
         )}
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -131,17 +124,7 @@ const THUMB: Record<MapView, [string, string]> = {
   dark: ['#12324a', '#1e4560'], standard: ['#a9d3ea', '#f1ede4'], satellite: ['#0c3f5c', '#3a7a50'], hybrid: ['#0c3f5c', '#3a7a50'],
 };
 
-function LayersIcon() {
-  // Two stacked diamonds, drawn with views so no icon font is needed.
-  return (
-    <View style={{ width: 22, height: 20 }} accessible={false}>
-      <View style={{ position: 'absolute', left: 4, top: 7, width: 14, height: 14, borderWidth: 2, borderColor: C.cyan, transform: [{ rotate: '45deg' }, { scaleY: 0.6 }] }} />
-      <View style={{ position: 'absolute', left: 4, top: 1, width: 14, height: 14, borderWidth: 2, borderColor: C.cyan, backgroundColor: C.card, transform: [{ rotate: '45deg' }, { scaleY: 0.6 }] }} />
-    </View>
-  );
-}
-
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   picker: {
     position: 'absolute', right: 12, top: 8, backgroundColor: C.solid, borderRadius: 16, padding: 12, gap: 10,
     borderWidth: 1, borderColor: C.line, maxWidth: 252,
@@ -153,4 +136,4 @@ const st = StyleSheet.create({
   },
   title: { color: C.text, fontSize: 19, fontWeight: '700' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, borderTopWidth: 1, borderTopColor: C.line },
-});
+}));

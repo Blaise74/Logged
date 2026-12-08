@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { baseOf, useAppearance, type Appearance } from '@/lib/appearance';
+import { baseOf, COLOURS, useAppearance, usesBackdrops, WALLPAPERS, type Appearance } from '@/lib/appearance';
 import { mediaUri } from '@/lib/media';
 
 // Fixed pseudo-random points, so the night sky of plankton doesn't change between renders.
@@ -77,10 +77,14 @@ function Art({ id }: { id: string }) {
   }
 }
 
+const previewBase = (a: Appearance) => (a.kind === 'photo' ? '#03101a' : a.kind === 'wallpaper' ? WALLPAPERS.find((w) => w.id === a.id)?.base : COLOURS.find((c) => c.id === a.id)?.hex) ?? '#061826';
+
 /** The app's background: a flat colour or a drawn wallpaper, behind every screen. */
-export function Backdrop({ appearance, style }: { appearance: Appearance; style?: object }) {
+export function Backdrop({ appearance, style, preview }: { appearance: Appearance; style?: object; preview?: boolean }) {
+  // Outside the Deep theme the page is the theme's own colour (a swatch preview always shows the backdrop itself).
+  if (!preview && !usesBackdrops()) return <View style={[StyleSheet.absoluteFill, { backgroundColor: baseOf(appearance) }, style]} pointerEvents="none" />;
   return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: baseOf(appearance) }, style]} pointerEvents="none"
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: preview ? previewBase(appearance) : baseOf(appearance) }, style]} pointerEvents="none"
       accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {appearance.kind === 'wallpaper' && (
         <Svg width="100%" height="100%" viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice">

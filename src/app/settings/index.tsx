@@ -10,12 +10,13 @@ import { Button, Card, Field, H2, Muted, s as ui } from '@/components/ui';
 import { getKv } from '@/lib/db';
 import { setDiverName } from '@/lib/identity';
 import { COLOURS, useAppearance, WALLPAPERS } from '@/lib/appearance';
+import { THEMES } from '@/constants/palette';
 import { CONTACT, OWNER } from '@/lib/legal';
 import { useResetApp } from '@/lib/reset';
 import { wipeEverything } from '@/lib/wipe';
 
 export default function SettingsScreen() {
-  const { appearance, night, setNight } = useAppearance();
+  const { appearance, night, setNight, themeId } = useAppearance();
   const db = useSQLiteContext();
   const resetApp = useResetApp();
   const [name, setName] = useState('');
@@ -48,7 +49,7 @@ export default function SettingsScreen() {
       <Text style={ui.h1} accessibilityRole="header">Settings</Text>
       <NavCard href="/pro" title="Logged Pro" sub="Forecasts, backup and sync, Garmin sync and more" />
       <NavCard href="/cloud" title="Backup and sync" sub="Your logbook on all your phones, and Garmin" />
-      <NavCard href="/settings/appearance" title="Appearance" sub={current ? `${current} · wallpapers and colours` : 'Wallpapers and colours'} />
+      <NavCard href="/settings/appearance" title="Appearance" sub={themeId === 'deep' ? `Deep theme${current ? ` · ${current}` : ''}` : `${THEMES.find((t) => t.id === themeId)?.name} theme · change the look`} />
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ flex: 1, gap: 2 }}>

@@ -1,13 +1,13 @@
 import { Link } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Card, H1, H2, Muted } from '@/components/ui';
-import { C } from '@/constants/palette';
+import { C, themed } from '@/constants/palette';
 import { diveCount, divesSinceService, monthYear, serviceState } from '@/lib/gear';
 import { today } from '@/lib/dates';
 import { useDives } from '@/lib/use-dives';
 import { useGear } from '@/lib/use-gear';
 
-const LEVEL = { due: C.coral, soon: C.sand, ok: C.cyan };
+const LEVEL = themed(() => ({ due: C.coral, soon: C.sand, ok: C.cyan }));
 const RANK = { due: 0, soon: 1, ok: 2 };
 
 export default function GearHome() {

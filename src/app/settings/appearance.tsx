@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Backdrop } from '@/components/backdrop';
 import { Muted, s as ui } from '@/components/ui';
-import { C } from '@/constants/palette';
+import { C, THEMES, themed, type Theme } from '@/constants/palette';
 import { COLOURS, useAppearance, WALLPAPERS, type Appearance } from '@/lib/appearance';
 import { getKv, setKv } from '@/lib/db';
 import { discard, keep } from '@/lib/media';
@@ -13,7 +13,7 @@ function Swatch({ a, name, on, onPress }: { a: Appearance; name: string; on: boo
   return (
     <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={name} style={st.cell}>
       <View style={[st.swatch, on && st.on]}>
-        <Backdrop appearance={a} style={{ borderRadius: 14, overflow: 'hidden' }} />
+        <Backdrop appearance={a} preview style={{ borderRadius: 14, overflow: 'hidden' }} />
         {on ? <Text style={st.tick}>✓</Text> : null}
       </View>
       <Text style={{ color: on ? C.cyan : C.text, fontSize: 14, fontWeight: on ? '700' : '500' }} numberOfLines={1}>{name}</Text>
@@ -21,8 +21,27 @@ function Swatch({ a, name, on, onPress }: { a: Appearance; name: string; on: boo
   );
 }
 
+/** A small picture of a theme: its page, header and a card. */
+function ThemeCard({ t, on, onPress }: { t: Theme; on: boolean; onPress: () => void }) {
+  const p = t.p;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`${t.name}: ${t.blurb}`} style={[st.cell, { width: '22%', minWidth: 0 }]}>
+      <View style={[st.swatch, { backgroundColor: p.ground, alignItems: 'stretch', justifyContent: 'flex-start' }, on && st.on]}>
+        <View style={{ height: 40, backgroundColor: t.header === 'band' ? p.headerBg : 'transparent', borderBottomLeftRadius: 10, borderBottomRightRadius: 10, padding: 8, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+          <View style={{ width: 14, height: 14, borderRadius: 4, backgroundColor: '#1a7fa6' }} />
+          <Text style={{ color: p.headerText, fontWeight: '800', fontSize: 13 }}>logged</Text>
+        </View>
+        <View style={{ margin: 8, height: 22, borderRadius: 6, backgroundColor: p.card, borderWidth: 1, borderColor: p.line }} />
+        <View style={{ marginHorizontal: 8, height: 22, borderRadius: 6, backgroundColor: p.card, borderWidth: 1, borderColor: p.line }} />
+        {on ? <Text style={{ position: 'absolute', right: 6, bottom: 2, color: p.cyan, fontSize: 22, fontWeight: '900' }}>✓</Text> : null}
+      </View>
+      <Text style={{ color: on ? C.cyan : C.text, fontSize: 14, fontWeight: on ? '700' : '500' }} numberOfLines={1}>{t.name}</Text>
+    </Pressable>
+  );
+}
+
 export default function AppearanceScreen() {
-  const { appearance, setAppearance } = useAppearance();
+  const { appearance, setAppearance, themeId, setTheme } = useAppearance();
   const is = (a: Appearance) => a.kind === appearance.kind && a.id === appearance.id;
   const db = useSQLiteContext();
   // The last photo chosen stays on offer after switching to another backdrop.
@@ -47,6 +66,14 @@ export default function AppearanceScreen() {
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20, paddingBottom: 60, gap: 14 }}>
       <Text style={ui.h1} accessibilityRole="header">Appearance</Text>
+      <Text style={ui.h2} accessibilityRole="header">Theme</Text>
+      <View style={[st.grid, { justifyContent: 'space-between' }]} accessibilityRole="radiogroup">
+        {THEMES.map((t) => <ThemeCard key={t.id} t={t} on={t.id === themeId} onPress={() => setTheme(t.id)} />)}
+      </View>
+      <Muted>{THEMES.find((t) => t.id === themeId)?.blurb}.</Muted>
+      {themeId !== 'deep' ? (
+        <Muted>Wallpapers, colours and your own photo come with the Deep theme.</Muted>
+      ) : <>
       <Text style={ui.h2} accessibilityRole="header">Your photo</Text>
       <View style={st.grid}>
         {photo ? <Swatch a={{ kind: 'photo', id: photo }} name="My photo" on={is({ kind: 'photo', id: photo })} onPress={() => setAppearance({ kind: 'photo', id: photo })} /> : null}
@@ -72,14 +99,15 @@ export default function AppearanceScreen() {
         })}
       </View>
       <Muted>The built-in choices are dark, so text stays easy to read on a sunny boat deck. Your photo is dimmed a little for the same reason, and it stays on this phone.</Muted>
+      </>}
     </ScrollView>
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  cell: { width: '31%', gap: 6 },
+  cell: { width: '31%', minWidth: 96, gap: 6 },
   swatch: { height: 120, borderRadius: 16, borderWidth: 2, borderColor: C.line, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   on: { borderColor: C.cyan, borderWidth: 3 },
   tick: { color: C.cyan, fontSize: 28, fontWeight: '900' },
-});
+}));

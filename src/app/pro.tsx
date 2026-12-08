@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, H2, Muted, s as ui } from '@/components/ui';
-import { C } from '@/constants/palette';
+import { C, themed } from '@/constants/palette';
 import { NavCard } from '@/components/nav-card';
 import { cloudFeatures } from '@/lib/cloud/client';
 import type { CloudFeature } from '@/lib/cloud/config';
@@ -137,9 +137,9 @@ function Link({ title, onPress }: { title: string; onPress: () => void }) {
   return <Pressable onPress={onPress} accessibilityRole="link" hitSlop={8}><Text style={{ color: C.cyan, fontWeight: '600' }}>{title}</Text></Pressable>;
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   label: { color: C.muted, fontSize: 12, fontWeight: '700', letterSpacing: 1 },
   plan: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 16, borderWidth: 1.5, borderColor: C.line, backgroundColor: C.card },
   planTitle: { color: C.text, fontSize: 18, fontWeight: '700' },
   links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 22, paddingTop: 8 },
-});
+}));

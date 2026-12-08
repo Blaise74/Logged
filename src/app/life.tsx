@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Card, Chip, Muted, s as ui } from '@/components/ui';
-import { C } from '@/constants/palette';
+import { C, themed } from '@/constants/palette';
 import { lifeList, type LifeEntry } from '@/lib/species';
 import { useDives } from '@/lib/use-dives';
 
@@ -89,8 +89,8 @@ export default function LifeScreen() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   cell: { width: '48%', flexGrow: 1, backgroundColor: C.card, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12, gap: 2 },
   cellOn: { width: '100%', borderWidth: 1, borderColor: C.lineHi },
-});
+}));

@@ -1,10 +1,10 @@
 import { UNDER_TABS } from '@/components/site-map-shared';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
+import { HeaderButton, TabHeader } from '@/components/app-header';
 import { Column, TabBackdrop } from '@/components/backdrop';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { NavCard } from '@/components/nav-card';
-import { Card, H1, H2, Muted } from '@/components/ui';
+import { Card, H2, Muted } from '@/components/ui';
 import { C } from '@/constants/palette';
 import { stats } from '@/lib/dive-math';
 import { lifeList } from '@/lib/species';
@@ -24,22 +24,14 @@ export default function Me() {
   const species = lifeList(dives).length;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top']}>
+    <View style={{ flex: 1 }}>
       <TabBackdrop />
       <Column>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 + UNDER_TABS }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <H1>Me</H1>
-          <Link href="/settings" asChild>
-            <Pressable accessibilityRole="link" accessibilityLabel="Settings" hitSlop={8}
-              style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: C.text, fontSize: 22 }}>⚙︎</Text>
-            </Pressable>
-          </Link>
-        </View>
+      <TabHeader title="Me" actions={<HeaderButton icon="gear" label="Settings" onPress={() => router.push('/settings')} />} />
+      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 12, gap: 16, paddingBottom: 40 + UNDER_TABS }}>
         <Link href="/emergency" asChild>
           <Pressable accessibilityRole="link" style={{ backgroundColor: C.coral, borderRadius: 14, minHeight: 52, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ color: C.bg, fontWeight: '800', fontSize: 17 }}>Emergency</Text>
+            <Text style={{ color: C.ink, fontWeight: '800', fontSize: 17 }}>Emergency</Text>
           </Pressable>
         </Link>
 
@@ -51,7 +43,7 @@ export default function Me() {
         <NavCard href="/me/certs" title="Certifications" sub="Your cards, ready offline" />
         <NavCard href="/me/stamps" title="Stamp passport" sub="Stamps from the dive centres you visit" />
         <NavCard href="/gear" title="Gear" sub="Gear locker, kits, packing lists and service reminders" />
-        <NavCard href="/settings" title="Settings" sub="Wallpapers, colours, privacy and legal" />
+        <NavCard href="/settings" title="Settings" sub="Themes, wallpapers, privacy and legal" />
 
         <Card>
           <H2>Dives per month</H2>
@@ -68,6 +60,6 @@ export default function Me() {
         </Card>
       </ScrollView>
       </Column>
-    </SafeAreaView>
+    </View>
   );
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button, Chip } from '@/components/ui';
-import { C } from '@/constants/palette';
+import { C, themed } from '@/constants/palette';
 import type { Dive, LogDetails } from '@/lib/types';
 
 type Kind = 'text' | 'number' | 'long' | 'list';
@@ -114,10 +114,10 @@ export function LogEditor({ dive, onSave, onCancel }: { dive: Dive; onSave: (d: 
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   group: { backgroundColor: C.card, borderColor: C.line, borderWidth: 1, borderRadius: 18, padding: 16, gap: 12 },
   title: { color: C.muted, fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
   label: { color: C.muted, fontSize: 13, fontWeight: '600' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   input: { backgroundColor: C.cardHi, color: C.text, borderRadius: 10, padding: 12, fontSize: 16, minHeight: 46 },
-});
+}));

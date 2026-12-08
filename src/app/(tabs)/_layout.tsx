@@ -3,7 +3,7 @@ import { C } from '@/constants/palette';
 
 export default function TabsLayout() {
   return (
-    <NativeTabs backgroundColor={C.nav} indicatorColor={C.cardHi} labelStyle={{ selected: { color: C.cyan } }}>
+    <NativeTabs backgroundColor={C.nav} indicatorColor={C.tint} tintColor={C.cyan} iconColor={{ default: C.muted, selected: C.cyan }} labelStyle={{ default: { color: C.muted }, selected: { color: C.cyan } }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Log</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon src={require('@/assets/images/tabIcons/home.png')} renderingMode="template" />

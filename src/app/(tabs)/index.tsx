@@ -3,14 +3,12 @@ import { router } from 'expo-router';
 import { Column, TabBackdrop } from '@/components/backdrop';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { LoggedMark } from '@/components/logo';
+import { HeaderButton, TabHeader } from '@/components/app-header';
 import { MiniProfile } from '@/components/mini-profile';
 import { NoFlyBanner } from '@/components/no-fly-banner';
 import { TotalsStrip } from '@/components/totals-strip';
 import { Button, Muted, s as ui } from '@/components/ui';
-import { C } from '@/constants/palette';
-import { fmtDuration } from '@/lib/dive-math';
+import { C, themed } from '@/constants/palette';
 import { useDives } from '@/lib/use-dives';
 import type { Dive } from '@/lib/types';
 
@@ -24,7 +22,6 @@ export default function Logbook() {
   const [q, setQ] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { width } = useWindowDimensions();
-  const total = dives.reduce((a, d) => a + d.durationSec, 0);
   const shown = useMemo(() => {
     const k = q.trim().toLowerCase();
     if (!k) return dives;
@@ -36,17 +33,10 @@ export default function Logbook() {
   const open = (d: Dive) => router.push({ pathname: '/dive/[id]', params: { id: d.id } });
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top']}>
+    <View style={{ flex: 1 }}>
       <TabBackdrop />
       <Column>
-      <View style={{ paddingHorizontal: 20, paddingTop: 8, gap: 4 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <LoggedMark size={28} />
-          <Text style={{ color: C.cyan, fontWeight: '800', fontSize: 18 }}>logged</Text>
-          <Muted style={{ flex: 1 }}>· {dives.length} dives · {fmtDuration(total)} underwater</Muted>
-        </View>
-        <Text style={ui.h1} accessibilityRole="header">Logbook</Text>
-      </View>
+      <TabHeader title="Logbook" actions={<HeaderButton icon="upload" label="Import dives" onPress={() => router.push('/import')} />} />
       {selected && (
         <Pressable onPress={() => open(selected)} accessibilityRole="link"
           accessibilityLabel={`Open dive ${selected.number ?? ''} at ${selected.site ?? 'an unnamed site'}`} style={st.preview}>
@@ -106,11 +96,11 @@ export default function Logbook() {
         }}
       />
       </Column>
-    </SafeAreaView>
+    </View>
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   search: { backgroundColor: C.card, borderColor: C.line, borderWidth: 1, borderRadius: 12, height: 46, paddingHorizontal: 14, color: C.text, fontSize: 16 },
   preview: { backgroundColor: C.card, borderRadius: 16, padding: 12, marginHorizontal: 20, marginTop: 8, gap: 8, borderWidth: 1, borderColor: C.line },
   rowOn: { backgroundColor: C.card, borderRadius: 12 },
@@ -119,4 +109,4 @@ const st = StyleSheet.create({
   site: { color: C.text, fontWeight: '600', fontSize: 16 },
   meta: { color: C.muted, fontSize: 13 },
   depth: { color: C.text, fontSize: 19, fontWeight: '700' },
-});
+}));

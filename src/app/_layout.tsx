@@ -1,10 +1,10 @@
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
-import type { ReactNode } from 'react';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SQLiteProvider } from 'expo-sqlite';
-import { StatusBar } from 'expo-status-bar';
+import { setStatusBarStyle } from 'expo-status-bar';
 import { Backdrop, Column } from '@/components/backdrop';
-import { C } from '@/constants/palette';
+import { C, theme as currentTheme } from '@/constants/palette';
 import { AppearanceProvider, baseOf, useAppearance } from '@/lib/appearance';
 import { migrate } from '@/lib/db';
 import { DivesProvider } from '@/lib/use-dives';
@@ -15,7 +15,10 @@ import { ProProvider } from '@/lib/pro';
 import { WelcomeGate } from '@/components/welcome-gate';
 import { AutoSync } from '@/lib/cloud/auto-sync';
 
-const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: 'transparent', card: C.nav, text: C.text, primary: C.cyan, border: C.line } };
+const navTheme = () => {
+  const base = currentTheme().dark ? DarkTheme : DefaultTheme;
+  return { ...base, colors: { ...base.colors, background: 'transparent', card: C.nav, text: C.text, primary: C.cyan, border: C.line } };
+};
 
 /** Every screen draws the chosen background under itself, so pushes slide a whole page in, background and all. */
 function WithBackdrop({ children, wide }: { children: ReactNode; wide?: boolean }) {
@@ -82,9 +85,22 @@ function AppStack() {
   );
 }
 
+/**
+ * Redraws everything under it when the theme changes, so screens pick up the
+ * new colours. Data providers sit above it and keep their state.
+ */
+function ThemedRoot({ children }: { children: ReactNode }) {
+  const { themeId } = useAppearance();
+  useEffect(() => { setStatusBarStyle(currentTheme().dark ? 'light' : 'dark'); }, [themeId]);
+  return (
+    <ThemeProvider key={themeId} value={navTheme()}>
+      {children}
+    </ThemeProvider>
+  );
+}
+
 export default function RootLayout() {
   return (
-    <ThemeProvider value={theme}>
       <SQLiteProvider databaseName="logged.db" onInit={migrate}>
         <ProProvider>
         <ResetBoundary>
@@ -92,13 +108,14 @@ export default function RootLayout() {
           <DivesProvider>
             <GearProvider>
             <PlannedProvider>
-              <StatusBar style="light" />
+              <ThemedRoot>
               <View style={{ flex: 1 }}>
                 <AppStack />
                 <AutoSync />
                 <WelcomeGate />
                 <NightFilter />
               </View>
+              </ThemedRoot>
             </PlannedProvider>
             </GearProvider>
           </DivesProvider>
@@ -106,6 +123,5 @@ export default function RootLayout() {
         </ResetBoundary>
         </ProProvider>
       </SQLiteProvider>
-    </ThemeProvider>
   );
 }

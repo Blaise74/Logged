@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { C } from '@/constants/palette';
+import { C, themed } from '@/constants/palette';
 import { noFly } from '@/lib/dive-math';
 import type { Dive } from '@/lib/types';
 import { startSurfaceTimer, stopSurfaceTimer, surfaceTimerRunning, widgetsSupported } from '@/lib/widgets';
@@ -43,11 +43,11 @@ export function NoFlyBanner({ dives }: { dives: Dive[] }) {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   box: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.cardHi, borderColor: C.lineHi, borderWidth: 1, borderRadius: 14, padding: 12 },
   kicker: { color: C.sand, fontSize: 13, fontWeight: '600' },
   big: { color: C.text, fontSize: 24, fontWeight: '800' },
   small: { color: C.muted, fontSize: 13 },
   live: { alignSelf: 'flex-start', marginTop: 8, minHeight: 32, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 16, borderWidth: 1, borderColor: C.sand },
   liveText: { color: C.sand, fontSize: 13, fontWeight: '700' },
-});
+}));

@@ -4,7 +4,6 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { Button, Card, Chip, Field, H2, Muted, s as ui } from '@/components/ui';
-import { C } from '@/constants/palette';
 import { getKv, newId, setKv } from '@/lib/db';
 import { discard, keep, mediaUri } from '@/lib/media';
 
@@ -102,11 +101,11 @@ export default function CertsScreen() {
 
       {sorted.map((c) => (
         <Pressable key={c.id} onPress={() => setEdit(c)} accessibilityRole="button" accessibilityLabel={`${c.agency} ${c.level}, edit`}
-          style={{ borderRadius: 18, padding: 18, gap: 6, backgroundColor: '#0f4a6b', borderWidth: 1, borderColor: C.lineHi, overflow: 'hidden' }}>
+          style={{ borderRadius: 18, padding: 18, gap: 6, backgroundColor: '#0f4a6b', borderWidth: 1, borderColor: 'rgba(110,190,235,0.38)', overflow: 'hidden' }}>
           <View style={{ position: 'absolute', right: -50, top: -50, width: 160, height: 160, borderRadius: 80, borderWidth: 24, borderColor: 'rgba(79,214,224,0.16)' }} />
           <Text style={{ color: '#9cecf2', fontSize: 14, fontWeight: '700' }}>{c.agency || 'Certification'}</Text>
-          <Text style={{ color: C.text, fontSize: 24, fontWeight: '800' }}>{c.level}</Text>
-          <Text style={{ color: C.soft, fontSize: 14 }}>
+          <Text style={{ color: '#e8f4f8', fontSize: 24, fontWeight: '800' }}>{c.level}</Text>
+          <Text style={{ color: '#c7dde6', fontSize: 14 }}>
             {[c.number && `No. ${c.number}`, c.date, c.instructor && `Instructor ${c.instructor}`].filter(Boolean).join(' · ') || 'Tap to add the number and date'}
           </Text>
           {c.photo ? (

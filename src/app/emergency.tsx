@@ -39,12 +39,12 @@ export default function Emergency() {
   return (
     <ScrollView style={{ backgroundColor: 'transparent' }} contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 48 }}>
       <Card style={{ backgroundColor: C.coral }}>
-        <Text style={{ color: C.bg, fontWeight: '700', fontSize: 16 }}>Suspected decompression illness</Text>
+        <Text style={{ color: C.ink, fontWeight: '700', fontSize: 16 }}>Suspected decompression illness</Text>
         <Pressable onPress={() => call(DAN[0].number)} accessibilityRole="button"
           style={{ backgroundColor: 'transparent', borderRadius: 14, minHeight: 56, alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ color: '#fff', fontWeight: '800', fontSize: 18 }}>Call DAN {DAN[0].label}</Text>
         </Pressable>
-        <Text style={{ color: C.bg, fontSize: 14, lineHeight: 20 }}>DAN Southern Africa, 24 hours. Give 100% oxygen if you have it, keep the diver lying flat, and call local emergency services.</Text>
+        <Text style={{ color: C.ink, fontSize: 14, lineHeight: 20 }}>DAN Southern Africa, 24 hours. Give 100% oxygen if you have it, keep the diver lying flat, and call local emergency services.</Text>
       </Card>
 
       <Card>

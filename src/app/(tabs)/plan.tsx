@@ -3,9 +3,9 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { Column, TabBackdrop } from '@/components/backdrop';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Card, Chip, Field, Muted, s as ui, Tile } from '@/components/ui';
-import { C } from '@/constants/palette';
+import { HeaderButton, TabHeader } from '@/components/app-header';
+import { Button, Card, Chip, Field, Muted, Tile } from '@/components/ui';
+import { C, themed } from '@/constants/palette';
 import { num } from '@/lib/dates';
 import { getKv, setKv } from '@/lib/db';
 import { fN2For, intervalAdvice, tissuesNow } from '@/lib/deco';
@@ -91,7 +91,7 @@ function rowsOf3<T>(xs: T[]): (T | null)[][] {
   return rows;
 }
 
-const LEVEL_COLOR = { good: C.cyan, fair: C.sand, rough: C.coral } as const;
+const LEVEL_COLOR = themed(() => ({ good: C.cyan, fair: C.sand, rough: C.coral } as const));
 
 export default function PlanScreen() {
   const db = useSQLiteContext();
@@ -181,17 +181,17 @@ export default function PlanScreen() {
   const condValue = locked ? 'Forecast' : v ? v.text.split(/[.,:]/)[0] : cond.state === 'loading' ? '…' : '—';
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top']}>
+    <View style={{ flex: 1 }}>
       <TabBackdrop />
       <Column>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 120, gap: 12 }}>
-        <Text style={ui.h1} accessibilityRole="header">Plan a dive</Text>
+      <TabHeader title="Plan a dive" actions={<HeaderButton icon="star" label="Sites to dive" onPress={() => router.push('/plan/sites')} />} />
+      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 12, paddingBottom: 120, gap: 12 }}>
 
         {/* Where */}
         <Pressable onPress={() => router.push('/plan/sites')} accessibilityRole="button" accessibilityLabel={site ? `Site: ${site.name}. Change site` : 'Choose a site'}
           style={({ pressed }) => [st.site, pressed && { opacity: 0.7 }]}>
           <View style={[st.pin, { backgroundColor: site?.planned ? C.sand : C.cyan }]}>
-            <Text style={{ color: C.bg, fontSize: 15, fontWeight: '900' }}>{site?.planned ? '★' : site ? String(Math.min(site.dives.length, 99)) : '+'}</Text>
+            <Text style={{ color: C.ink, fontSize: 15, fontWeight: '900' }}>{site?.planned ? '★' : site ? String(Math.min(site.dives.length, 99)) : '+'}</Text>
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ color: C.text, fontSize: 17, fontWeight: '800' }} numberOfLines={1}>{site?.name ?? 'Choose a site'}</Text>
@@ -367,7 +367,7 @@ export default function PlanScreen() {
           </ScrollView>
         </View>
       </Modal>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -408,7 +408,7 @@ function Segmented<T extends string | number>({ options, value, onChange }: { op
         return (
           <Pressable key={String(o.id)} onPress={() => onChange(o.id)} accessibilityRole="radio" accessibilityState={{ selected: on }}
             style={[st.segItem, on && { backgroundColor: C.cyan }]}>
-            <Text style={{ color: on ? C.bg : C.text, fontSize: 14, fontWeight: on ? '800' : '600' }} numberOfLines={1}>{o.label}</Text>
+            <Text style={{ color: on ? C.ink : C.text, fontSize: 14, fontWeight: on ? '800' : '600' }} numberOfLines={1}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -430,7 +430,7 @@ function Answer({ label, value, sub, subColor, valueColor, onPress }: {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' },
   grid: { flexDirection: 'row', gap: 10 },
   line: { flexDirection: 'row', justifyContent: 'space-between', gap: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: C.line },
@@ -444,4 +444,4 @@ const st = StyleSheet.create({
   segItem: { minHeight: 34, paddingHorizontal: 14, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   answer: { flex: 1, backgroundColor: C.card, borderRadius: 16, padding: 12, gap: 2, minHeight: 92, borderWidth: 1, borderColor: C.line },
   sheetHead: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 18, paddingBottom: 12 },
-});
+}));

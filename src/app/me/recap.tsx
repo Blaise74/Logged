@@ -36,10 +36,10 @@ export default function RecapScreen() {
       <View style={{ borderRadius: 24, backgroundColor: '#0f4a6b', padding: 22, gap: 14, overflow: 'hidden' }}>
         <View style={{ position: 'absolute', right: -110, top: -90, width: 260, height: 260, borderRadius: 130, borderWidth: 30, borderColor: 'rgba(79,214,224,0.18)' }} />
         <Text style={{ color: '#9cecf2', fontSize: 14, fontWeight: '700' }}>Your {r.year} underwater</Text>
-        <Text style={{ color: C.text, fontSize: 40, lineHeight: 42, fontWeight: '800' }} accessibilityRole="header">
+        <Text style={{ color: '#e8f4f8', fontSize: 40, lineHeight: 42, fontWeight: '800' }} accessibilityRole="header">
           {r.dives} {r.dives === 1 ? 'dive' : 'dives'}.{'\n'}{r.hours} {r.hours === 1 ? 'hour' : 'hours'}.{r.newSpecies ? `\n${r.newSpecies} new species.` : ''}
         </Text>
-        <Text style={{ color: C.text, fontSize: 15, lineHeight: 21 }}>{line}</Text>
+        <Text style={{ color: '#e8f4f8', fontSize: 15, lineHeight: 21 }}>{line}</Text>
       </View>
 
       <View style={{ flexDirection: 'row', gap: 8 }}>

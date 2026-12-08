@@ -12,7 +12,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 
 function Avatar({ b, size, hi }: { b: Buddy; size: number; hi?: boolean }) {
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: hi ? C.cyan : C.cardHi, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: hi ? C.bg : C.text, fontWeight: '800', fontSize: size * 0.38 }}>{b.initials}</Text>
+      <Text style={{ color: hi ? C.ink : C.text, fontWeight: '800', fontSize: size * 0.38 }}>{b.initials}</Text>
     </View>
   );
 }

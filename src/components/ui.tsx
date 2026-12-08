@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type KeyboardTypeOptions, type ViewStyle } from 'react-native';
-import { C } from '@/constants/palette';
+import { C, themed } from '@/constants/palette';
 
 export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
   return <View style={[s.card, style]}>{children}</View>;
@@ -55,7 +55,7 @@ export function Chip({ label, on, onPress }: { label: string; on: boolean; onPre
   return (
     <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
       style={[s.chip, on && { backgroundColor: C.cyan, borderColor: C.cyan }]}>
-      <Text style={{ color: on ? C.bg : C.text, fontWeight: '600', fontSize: 14 }}>{label}</Text>
+      <Text style={{ color: on ? C.ink : C.text, fontWeight: '600', fontSize: 14 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -63,7 +63,7 @@ export function Check({ label, sub, on, onPress }: { label: string; sub?: string
   return (
     <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={label} style={s.check}>
       <View style={[s.box, on && { backgroundColor: C.cyan, borderColor: C.cyan }]}>
-        {on ? <Text style={{ color: C.bg, fontWeight: '900', fontSize: 14 }}>✓</Text> : null}
+        {on ? <Text style={{ color: C.ink, fontWeight: '900', fontSize: 14 }}>✓</Text> : null}
       </View>
       <View style={{ flex: 1 }}>
         <Text style={{ color: on ? C.muted : C.text, fontSize: 16, textDecorationLine: on ? 'line-through' : 'none' }}>{label}</Text>
@@ -73,7 +73,7 @@ export function Check({ label, sub, on, onPress }: { label: string; sub?: string
   );
 }
 
-export const s = StyleSheet.create({
+export const s = themed(() => StyleSheet.create({
   input: { backgroundColor: C.cardHi, color: C.text, borderRadius: 10, padding: 12, fontSize: 16, minHeight: 46 },
   chip: { borderWidth: 1, borderColor: C.lineHi, borderRadius: 20, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center' },
   check: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingVertical: 4 },
@@ -84,11 +84,11 @@ export const s = StyleSheet.create({
   muted: { color: C.muted, fontSize: 14 },
   btn: { backgroundColor: C.coral, borderRadius: 12, minHeight: 48, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
   ghost: { backgroundColor: 'transparent', borderWidth: 1, borderColor: C.lineHi },
-  btnText: { color: C.bg, fontWeight: '700', fontSize: 16 },
+  btnText: { color: C.ink, fontWeight: '700', fontSize: 16 },
   tile: { flex: 1, backgroundColor: C.cardHi, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 10, minWidth: 96 },
   tileLabel: { color: C.muted, fontSize: 12 },
   tileValue: { color: C.text, fontSize: 19, fontWeight: '700' },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: C.line },
   rowLeft: { color: C.muted, fontSize: 15 },
   rowRight: { color: C.text, fontSize: 15, flexShrink: 1, textAlign: 'right' },
-});
+}));

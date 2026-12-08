@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Path, Text as SvgText } from 'react-native-svg';
 import { ProfileChart } from '@/components/profile-chart';
-import { C } from '@/constants/palette';
+import { C, themed } from '@/constants/palette';
 import { sac } from '@/lib/dive-math';
 import type { Dive } from '@/lib/types';
 
@@ -209,7 +209,7 @@ function SimpleProfile({ max, avg, minutes, gas }: { max: number; avg?: number; 
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   page: { backgroundColor: C.card, borderColor: C.line, borderWidth: 1, borderRadius: 20, overflow: 'hidden' },
   header: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 18, paddingVertical: 14, backgroundColor: 'rgba(79,214,224,0.10)', borderBottomColor: C.lineHi, borderBottomWidth: 1 },
   number: { color: C.cyan, fontSize: 34, fontWeight: '800', lineHeight: 38 },
@@ -228,10 +228,10 @@ const st = StyleSheet.create({
   flag: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
   stars: { color: C.sand, fontSize: 18, marginLeft: 'auto' },
   tag: { backgroundColor: C.cardHi, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  gauge: { flex: 1, height: 12, borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' },
+  gauge: { flex: 1, height: 12, borderRadius: 6, backgroundColor: C.cardHi, overflow: 'hidden' },
   gaugeFill: { height: '100%', backgroundColor: C.cyan, borderRadius: 6 },
   notes: { color: C.soft, fontSize: 15, lineHeight: 22 },
   signBox: { height: 84, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: C.lineHi, justifyContent: 'flex-end', padding: 10 },
   signed: { borderRadius: 12, borderWidth: 1, borderColor: C.cyan, padding: 12, gap: 2 },
   signName: { color: C.text, fontSize: 20, fontStyle: 'italic', fontWeight: '600' },
-});
+}));

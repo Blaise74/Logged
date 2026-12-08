@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { PanResponder, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Defs, Line, Path, Polygon, RadialGradient, Stop } from 'react-native-svg';
 import { Chip, H1, Muted, Tile } from '@/components/ui';
-import { C } from '@/constants/palette';
+import { C, themed } from '@/constants/palette';
 import { buildPath, extent, pointAt, project, sampleIndexAt } from '@/lib/replay';
 import { useDives } from '@/lib/use-dives';
 
@@ -126,25 +126,25 @@ export default function ReplayScreen() {
         <Svg width={W} height={H} pointerEvents="none">
           <Defs>
             <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
-              <Stop offset="0" stopColor={C.cyan} stopOpacity="0.9" />
-              <Stop offset="1" stopColor={C.cyan} stopOpacity="0" />
+              <Stop offset="0" stopColor={'#4fd6e0'} stopOpacity="0.9" />
+              <Stop offset="1" stopColor={'#4fd6e0'} stopOpacity="0" />
             </RadialGradient>
           </Defs>
           <Polygon points={quad(floor)} fill="rgba(244,200,106,0.16)" stroke="rgba(244,200,106,0.4)" strokeWidth={1} />
           {grid.map((g, i) => <Line key={i} x1={g.a.x} y1={g.a.y} x2={g.b.x} y2={g.b.y} stroke="rgba(244,200,106,0.18)" strokeWidth={1} />)}
           {ruler.map((m) => {
             const a = P(-E, -E, m), b = P(-E * 0.94, -E, m);
-            return <Line key={m} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={C.muted} strokeWidth={1} />;
+            return <Line key={m} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={'#8fb3c4'} strokeWidth={1} />;
           })}
-          <Line x1={P(-E, -E, 0).x} y1={P(-E, -E, 0).y} x2={P(-E, -E, floor).x} y2={P(-E, -E, floor).y} stroke={C.line} strokeWidth={1} />
+          <Line x1={P(-E, -E, 0).x} y1={P(-E, -E, 0).y} x2={P(-E, -E, floor).x} y2={P(-E, -E, floor).y} stroke="rgba(110,190,235,0.22)" strokeWidth={1} />
           <Path d={line(path, floor)} stroke="rgba(0,0,0,0.35)" strokeWidth={3} fill="none" />
           <Path d={line(path)} stroke="rgba(232,244,248,0.22)" strokeWidth={2} fill="none" strokeLinejoin="round" />
-          <Path d={line(done)} stroke={C.cyan} strokeWidth={3} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+          <Path d={line(done)} stroke={'#4fd6e0'} strokeWidth={3} fill="none" strokeLinejoin="round" strokeLinecap="round" />
           <Line x1={top.x} y1={top.y} x2={diver.x} y2={diver.y} stroke="rgba(79,214,224,0.5)" strokeWidth={1} strokeDasharray="3 4" />
           <Circle cx={shadow.x} cy={shadow.y} r={5} fill="rgba(0,0,0,0.4)" />
           <Polygon points={quad(0)} fill="rgba(79,214,224,0.08)" stroke="rgba(79,214,224,0.45)" strokeWidth={1} />
           <Circle cx={diver.x} cy={diver.y} r={18} fill="url(#glow)" />
-          <Circle cx={diver.x} cy={diver.y} r={6} fill={C.text} stroke={C.cyan} strokeWidth={2} />
+          <Circle cx={diver.x} cy={diver.y} r={6} fill={'#e8f4f8'} stroke={'#4fd6e0'} strokeWidth={2} />
         </Svg>
         <Text pointerEvents="none" style={[st.depthTag, { left: Math.min(W - 90, diver.x + 12), top: Math.max(4, diver.y - 26) }]}>{now.z.toFixed(1)} m</Text>
       </View>
@@ -179,12 +179,12 @@ export default function ReplayScreen() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   scene: { alignSelf: 'center', borderRadius: 18, overflow: 'hidden', backgroundColor: 'rgba(3, 20, 32, 0.85)', borderWidth: 1, borderColor: C.line },
-  depthTag: { position: 'absolute', color: C.text, fontSize: 13, fontWeight: '700', backgroundColor: 'rgba(6,24,38,0.8)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: 'hidden' },
+  depthTag: { position: 'absolute', color: '#e8f4f8', fontSize: 13, fontWeight: '700', backgroundColor: 'rgba(6,24,38,0.8)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: 'hidden' },
   controls: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   play: { width: 48, height: 48, borderRadius: 24, backgroundColor: C.cyan, alignItems: 'center', justifyContent: 'center' },
-  playText: { color: C.bg, fontSize: 18, fontWeight: '800' },
+  playText: { color: C.ink, fontSize: 18, fontWeight: '800' },
   bar: { height: 28, justifyContent: 'center', borderRadius: 14, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, overflow: 'hidden' },
   barFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: 'rgba(79,214,224,0.35)' },
-});
+}));

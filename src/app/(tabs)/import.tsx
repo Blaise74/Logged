@@ -7,8 +7,8 @@ import { Platform } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Card, H1, H2, Muted, Row } from '@/components/ui';
+import { TabHeader } from '@/components/app-header';
+import { Button, Card, H2, Muted, Row } from '@/components/ui';
 import { C } from '@/constants/palette';
 import { addDives, saveDive, sortOutDuplicates } from '@/lib/db';
 import { importFile, isSameDive } from '@/lib/import';
@@ -112,12 +112,12 @@ export default function ImportScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top']}>
+    <View style={{ flex: 1 }}>
       <TabBackdrop />
       <Column>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 + UNDER_TABS }}>
+      <TabHeader title="Watches" />
+      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 12, gap: 16, paddingBottom: 40 + UNDER_TABS }}>
         <Muted>Bring dives in from any computer</Muted>
-        <H1>Watches</H1>
 
         <Card style={{ borderWidth: 2, borderStyle: 'dashed', borderColor: C.lineHi, backgroundColor: 'transparent', alignItems: 'center' }}>
           <Text style={{ color: C.text, fontWeight: '700', fontSize: 16 }}>Import dive files</Text>
@@ -166,6 +166,6 @@ export default function ImportScreen() {
         ))}
       </ScrollView>
       </Column>
-    </SafeAreaView>
+    </View>
   );
 }

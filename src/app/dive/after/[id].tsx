@@ -8,7 +8,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { MiniProfile } from '@/components/mini-profile';
 import { FishId, VoiceToText } from '@/components/pro-cards';
 import { Button, Card, Chip, Field, H2, Muted, s as ui } from '@/components/ui';
-import { C } from '@/constants/palette';
+import { C, themed } from '@/constants/palette';
 import { newId, saveDive } from '@/lib/db';
 import { fmtDuration } from '@/lib/dive-math';
 import { discard, keep, mediaUri } from '@/lib/media';
@@ -174,7 +174,7 @@ export default function AfterDiveScreen() {
             {d.voiceNote && (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <Pressable onPress={togglePlay} style={st.play} accessibilityRole="button" accessibilityLabel={play.playing ? 'Pause voice note' : 'Play voice note'}>
-                  <Text style={{ color: C.bg, fontSize: 18, fontWeight: '900' }}>{play.playing ? '❚❚' : '▶'}</Text>
+                  <Text style={{ color: C.ink, fontSize: 18, fontWeight: '900' }}>{play.playing ? '❚❚' : '▶'}</Text>
                 </Pressable>
                 <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: C.cardHi }}>
                   <View style={{ height: 6, borderRadius: 3, backgroundColor: C.cyan, width: `${play.duration ? Math.min(100, (play.currentTime / play.duration) * 100) : 0}%` }} />
@@ -255,7 +255,7 @@ export default function AfterDiveScreen() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' },
   thumbWrap: { position: 'absolute', borderRadius: 8, borderWidth: 2, borderColor: C.text, overflow: 'hidden' },
   thumb: { width: THUMB - 4, height: THUMB - 4, borderRadius: 6 },
@@ -264,4 +264,4 @@ const st = StyleSheet.create({
   dot: { width: 14, height: 14, borderRadius: 7 },
   play: { width: 48, height: 48, borderRadius: 24, backgroundColor: C.cyan, alignItems: 'center', justifyContent: 'center' },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, minHeight: 40, borderRadius: 20, backgroundColor: C.cardHi },
-});
+}));

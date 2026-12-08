@@ -4,14 +4,14 @@ import { Link, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Button, Card, H1, H2, Muted, s as ui } from '@/components/ui';
-import { C } from '@/constants/palette';
+import { C, themed } from '@/constants/palette';
 import { CATEGORIES, diveCount, divesSinceService, matches, packProgress, serviceState, subtitle, weightOf, type GearItem } from '@/lib/gear';
 import { today } from '@/lib/dates';
 import { newId } from '@/lib/db';
 import { useDives } from '@/lib/use-dives';
 import { useGear } from '@/lib/use-gear';
 
-const LEVEL = { due: C.coral, soon: C.sand, ok: C.muted };
+const LEVEL = themed(() => ({ due: C.coral, soon: C.sand, ok: C.muted }));
 
 export default function Locker() {
   const { dives } = useDives();

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
-import { C } from '@/constants/palette';
+import { C, themed } from '@/constants/palette';
 import { fastAscents } from '@/lib/dive-math';
 import type { Sample } from '@/lib/types';
 
@@ -142,13 +142,13 @@ function Read({ label, value, warn }: { label: string; value: string; warn?: boo
   );
 }
 
-const st = StyleSheet.create({
-  card: { backgroundColor: '#0a2133', borderColor: C.line, borderWidth: 1, borderRadius: 20, padding: 12, gap: 8 },
+const st = themed(() => StyleSheet.create({
+  card: { backgroundColor: C.card, borderColor: C.line, borderWidth: 1, borderRadius: 20, padding: 12, gap: 8 },
   readout: { flexDirection: 'row', gap: 6 },
   readLabel: { color: C.muted, fontSize: 12 },
   readValue: { color: C.text, fontSize: 18, fontWeight: '700' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   play: { backgroundColor: C.coral, borderRadius: 22, height: 44, paddingHorizontal: 16, justifyContent: 'center' },
-  playText: { color: C.bg, fontWeight: '700', fontSize: 15 },
+  playText: { color: C.ink, fontWeight: '700', fontSize: 15 },
   legend: { color: C.muted, fontSize: 12, flex: 1 },
-});
+}));

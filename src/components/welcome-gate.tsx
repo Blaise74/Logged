@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LegalBody } from '@/components/legal-body';
 import { Button, Muted, s as ui } from '@/components/ui';
 import { LoggedMark } from '@/components/logo';
-import { C } from '@/constants/palette';
+import { C, themed } from '@/constants/palette';
 import { getKv, setKv } from '@/lib/db';
 import { AGREEMENT_VERSION, DOCS, TITLES, type LegalDoc } from '@/lib/legal';
 
@@ -72,7 +72,7 @@ export function WelcomeGate() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   point: { backgroundColor: C.card, borderColor: C.line, borderWidth: 1, borderRadius: 16, padding: 16, gap: 4 },
   title: { color: C.text, fontSize: 17, fontWeight: '700' },
-});
+}));
