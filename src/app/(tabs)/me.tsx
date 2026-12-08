@@ -22,7 +22,15 @@ export default function Me() {
     <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top']}>
       <TabBackdrop />
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }}>
-        <H1>Me</H1>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <H1>Me</H1>
+          <Link href="/settings" asChild>
+            <Pressable accessibilityRole="link" accessibilityLabel="Settings" hitSlop={8}
+              style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: C.text, fontSize: 22 }}>⚙︎</Text>
+            </Pressable>
+          </Link>
+        </View>
         <Link href="/emergency" asChild>
           <Pressable accessibilityRole="link" style={{ backgroundColor: C.coral, borderRadius: 14, minHeight: 52, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ color: C.bg, fontWeight: '800', fontSize: 17 }}>Emergency</Text>
@@ -35,7 +43,8 @@ export default function Me() {
         <NavCard href="/me/challenges" title="Challenges and badges" sub="Monthly goals and milestones" />
         <NavCard href="/me/buddies" title="Buddies" sub="Everyone you've dived with" />
         <NavCard href="/me/certs" title="Certifications" sub="Your cards, ready offline" />
-        <NavCard href="/gear" title="Gear and settings" sub="Gear locker, kits, packing lists and service reminders" />
+        <NavCard href="/gear" title="Gear" sub="Gear locker, kits, packing lists and service reminders" />
+        <NavCard href="/settings" title="Settings" sub="Wallpapers, colours, privacy and legal" />
 
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
           <Text style={{ color: C.cyan, fontSize: 64, fontWeight: '800' }}>{hours} h</Text>

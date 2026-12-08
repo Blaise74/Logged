@@ -1,6 +1,8 @@
+import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { baseOf, useAppearance, type Appearance } from '@/lib/appearance';
+import { mediaUri } from '@/lib/media';
 
 // Fixed pseudo-random points, so the night sky of plankton doesn't change between renders.
 const rand = (i: number) => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
@@ -83,6 +85,13 @@ export function Backdrop({ appearance, style }: { appearance: Appearance; style?
         <Svg width="100%" height="100%" viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice">
           <Art id={appearance.id} />
         </Svg>
+      )}
+      {appearance.kind === 'photo' && (
+        <>
+          <Image source={{ uri: mediaUri(appearance.id) }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+          {/* Darken the photo so light text and the cards stay readable. */}
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(2, 12, 20, 0.35)' }]} />
+        </>
       )}
     </View>
   );

@@ -37,6 +37,7 @@ function AppStack() {
             <Stack.Screen name="gear/item/[id]" options={{ title: '' }} />
             <Stack.Screen name="gear/kit/[id]" options={{ title: '' }} />
             <Stack.Screen name="gear/pack/[id]" options={{ title: '' }} />
+            <Stack.Screen name="settings/index" options={{ title: '' }} />
             <Stack.Screen name="settings/appearance" options={{ title: '' }} />
             <Stack.Screen name="legal/[doc]" options={{ title: '' }} />
             <Stack.Screen name="me/buddies" options={{ title: '' }} />

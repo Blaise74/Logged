@@ -2,9 +2,9 @@
 export const C = {
   /** The default background. Screens are transparent and show the chosen backdrop; this stays for text on bright buttons. */
   bg: '#061826',
-  // Cards are see-through tints, so they sit well on any background colour or wallpaper.
-  card: 'rgba(110, 190, 235, 0.10)',
-  cardHi: 'rgba(110, 190, 235, 0.16)',
+  // Cards are nearly solid, so text stays readable over busy wallpapers and photos.
+  card: 'rgba(10, 34, 50, 0.9)',
+  cardHi: 'rgba(26, 60, 82, 0.92)',
   line: 'rgba(110, 190, 235, 0.22)',
   lineHi: 'rgba(110, 190, 235, 0.38)',
   /** Opaque card colour for panels that float over a map or photo. */

@@ -1,8 +1,13 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { useEffect, useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Backdrop } from '@/components/backdrop';
 import { Muted, s as ui } from '@/components/ui';
 import { C } from '@/constants/palette';
 import { COLOURS, useAppearance, WALLPAPERS, type Appearance } from '@/lib/appearance';
+import { getKv, setKv } from '@/lib/db';
+import { discard, keep } from '@/lib/media';
+import { useSQLiteContext } from 'expo-sqlite';
 
 function Swatch({ a, name, on, onPress }: { a: Appearance; name: string; on: boolean; onPress: () => void }) {
   return (
@@ -19,9 +24,39 @@ function Swatch({ a, name, on, onPress }: { a: Appearance; name: string; on: boo
 export default function AppearanceScreen() {
   const { appearance, setAppearance } = useAppearance();
   const is = (a: Appearance) => a.kind === appearance.kind && a.id === appearance.id;
+  const db = useSQLiteContext();
+  // The last photo chosen stays on offer after switching to another backdrop.
+  const [photo, setPhoto] = useState<string | null>(null);
+  useEffect(() => { getKv<string | null>(db, 'wallpaperPhoto', null).then(setPhoto); }, [db]);
+
+  const pickPhoto = async () => {
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.85 });
+    if (res.canceled || !res.assets[0]) return;
+    let kept: string;
+    try {
+      kept = keep(res.assets[0].uri, 'wallpaper');
+    } catch {
+      Alert.alert('Could not use that photo', 'Try another one.');
+      return;
+    }
+    if (photo) discard(photo);
+    setPhoto(kept);
+    setKv(db, 'wallpaperPhoto', kept);
+    setAppearance({ kind: 'photo', id: kept });
+  };
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20, paddingBottom: 60, gap: 14 }}>
       <Text style={ui.h1} accessibilityRole="header">Appearance</Text>
+      <Text style={ui.h2} accessibilityRole="header">Your photo</Text>
+      <View style={st.grid}>
+        {photo ? <Swatch a={{ kind: 'photo', id: photo }} name="My photo" on={is({ kind: 'photo', id: photo })} onPress={() => setAppearance({ kind: 'photo', id: photo })} /> : null}
+        <Pressable onPress={pickPhoto} accessibilityRole="button" accessibilityLabel={photo ? 'Choose a different photo' : 'Choose a photo'} style={st.cell}>
+          <View style={[st.swatch, { borderStyle: 'dashed', borderColor: C.lineHi }]}>
+            <Text style={{ color: C.cyan, fontSize: 34, fontWeight: '300' }}>+</Text>
+          </View>
+          <Text style={{ color: C.text, fontSize: 14, fontWeight: '500' }} numberOfLines={1}>{photo ? 'Change photo' : 'Add a photo'}</Text>
+        </Pressable>
+      </View>
       <Text style={ui.h2} accessibilityRole="header">Wallpapers</Text>
       <View style={st.grid}>
         {WALLPAPERS.map((w) => {
@@ -36,7 +71,7 @@ export default function AppearanceScreen() {
           return <Swatch key={c.id} a={a} name={c.name} on={is(a)} onPress={() => setAppearance(a)} />;
         })}
       </View>
-      <Muted>All the choices are dark, so text stays easy to read on a sunny boat deck.</Muted>
+      <Muted>The built-in choices are dark, so text stays easy to read on a sunny boat deck. Your photo is dimmed a little for the same reason, and it stays on this phone.</Muted>
     </ScrollView>
   );
 }

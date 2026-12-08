@@ -1,19 +1,16 @@
-import Constants from 'expo-constants';
 import { Link } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { NavCard } from '@/components/nav-card';
 import { Card, H1, H2, Muted } from '@/components/ui';
 import { C } from '@/constants/palette';
 import { diveCount, divesSinceService, monthYear, serviceState } from '@/lib/gear';
 import { today } from '@/lib/dates';
-import { OWNER } from '@/lib/legal';
 import { useDives } from '@/lib/use-dives';
 import { useGear } from '@/lib/use-gear';
 
 const LEVEL = { due: C.coral, soon: C.sand, ok: C.cyan };
 const RANK = { due: 0, soon: 1, ok: 2 };
 
-export default function GearAndSettings() {
+export default function GearHome() {
   const { dives } = useDives();
   const { items, kits } = useGear();
   const now = today();
@@ -28,8 +25,8 @@ export default function GearAndSettings() {
   return (
     <ScrollView style={{ backgroundColor: 'transparent' }} contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 48 }}>
       <View>
-        <Muted>Gear and offline</Muted>
-        <H1>Gear and settings</H1>
+        <Muted>Locker, kits and servicing</Muted>
+        <H1>Gear</H1>
       </View>
 
       <Link href="/gear/locker" asChild>
@@ -64,13 +61,6 @@ export default function GearAndSettings() {
         <H2>Works offline</H2>
         <Muted>Your log, gear and packing lists live on this phone, so Logged works on a boat with no signal. Nothing needs to sync.</Muted>
       </Card>
-      <H2>Settings</H2>
-      <NavCard href="/settings/appearance" title="Appearance" sub="Background colour and wallpapers" />
-      <NavCard href="/legal/disclaimer" title="Safety disclaimer and E&OE" sub="Logged is a logbook, not a dive computer" />
-      <NavCard href="/legal/privacy" title="Privacy policy" sub="Your logbook stays on your phone" />
-      <NavCard href="/legal/terms" title="Terms of use" />
-      <NavCard href="/legal/copyright" title="Copyright and credits" sub={`© 2026 ${OWNER}`} />
-      <Muted style={{ textAlign: 'center' }}>Logged {Constants.expoConfig?.version ?? ''}</Muted>
     </ScrollView>
   );
 }

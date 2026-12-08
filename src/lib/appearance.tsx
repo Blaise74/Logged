@@ -20,11 +20,13 @@ export const WALLPAPERS = [
   { id: 'bubbles', name: 'Bubbles', base: '#071a2c' },
 ] as const;
 
-export type Appearance = { kind: 'colour'; id: string } | { kind: 'wallpaper'; id: string };
+/** A photo wallpaper's id is its path in the documents folder (see media.ts). */
+export type Appearance = { kind: 'colour' | 'wallpaper' | 'photo'; id: string };
 const DEFAULT: Appearance = { kind: 'colour', id: 'ocean' };
 
 /** The flat colour behind headers and under a wallpaper. */
 export function baseOf(a: Appearance): string {
+  if (a.kind === 'photo') return '#03101a';
   if (a.kind === 'wallpaper') return WALLPAPERS.find((w) => w.id === a.id)?.base ?? COLOURS[0].hex;
   return COLOURS.find((c) => c.id === a.id)?.hex ?? COLOURS[0].hex;
 }
