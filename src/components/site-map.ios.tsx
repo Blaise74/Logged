@@ -2,9 +2,9 @@ import { AppleMaps } from 'expo-maps';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { C } from '@/constants/palette';
-import { UNDER_TABS, type SiteMapProps } from './site-map-shared';
+import { MAP_VIEWS, UNDER_TABS, type MapView, type SiteMapProps } from './site-map-shared';
 
-export { UNDER_TABS, type SiteMapProps };
+export { MAP_VIEWS, UNDER_TABS, type MapView, type SiteMapProps };
 
 const CARD_PX = 140; // how far up to nudge a chosen site so the card doesn't cover it
 
@@ -24,7 +24,12 @@ function fitZoom(lats: number[], lons: number[], h: number, underTabs: number) {
 }
 
 /** iPhone and iPad: Apple Maps, with a pin per dive site. */
-export function SiteMap({ sites, selected, onSelect, underTabs }: SiteMapProps) {
+const APPLE_TYPE: Record<MapView, AppleMaps.MapType> = {
+  dark: AppleMaps.MapType.STANDARD, standard: AppleMaps.MapType.STANDARD,
+  satellite: AppleMaps.MapType.IMAGERY, hybrid: AppleMaps.MapType.HYBRID,
+};
+
+export function SiteMap({ sites, selected, onSelect, underTabs, view = 'dark' }: SiteMapProps) {
   const ref = useRef<AppleMaps.MapView>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
 
@@ -59,7 +64,8 @@ export function SiteMap({ sites, selected, onSelect, underTabs }: SiteMapProps) 
       accessibilityLabel={`Map with ${sites.length} dive sites`}>
       {start && (
         <AppleMaps.View ref={ref} style={{ flex: 1 }} cameraPosition={start} markers={markers}
-          colorScheme={AppleMaps.MapColorScheme.DARK}
+          colorScheme={view === 'standard' ? AppleMaps.MapColorScheme.LIGHT : AppleMaps.MapColorScheme.DARK}
+          properties={{ mapType: APPLE_TYPE[view] }}
           uiSettings={{ compassEnabled: true, scaleBarEnabled: true, myLocationButtonEnabled: false, togglePitchEnabled: false }}
           onMarkerClick={(m) => onSelect(m.id ?? null)}
           onMapClick={() => onSelect(null)} />

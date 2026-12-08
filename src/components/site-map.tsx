@@ -3,15 +3,15 @@ import { WebView as RNWebView, type WebViewMessageEvent, type WebViewNavigation,
 import { C } from '@/constants/palette';
 import type { Site } from '@/lib/sites';
 
-import { UNDER_TABS, type SiteMapProps } from './site-map-shared';
+import { MAP_VIEWS, UNDER_TABS, type MapView, type SiteMapProps } from './site-map-shared';
 
-export { UNDER_TABS, type SiteMapProps };
+export { MAP_VIEWS, UNDER_TABS, type MapView, type SiteMapProps };
 
 /**
  * MapLibre with OpenFreeMap's dark OpenStreetMap style, in a WebView. No API
  * key and no Google services, so it works on Android and Huawei phones.
  */
-function mapHtml(sites: Site[], UNDER_TABS: number) {
+function mapHtml(sites: Site[], UNDER_TABS: number, view: MapView) {
   const features = sites.map((x) => ({
     type: 'Feature', id: sites.indexOf(x),
     properties: { k: x.key, c: Math.max(1, x.dives.length), p: x.planned ? 1 : 0 },
@@ -35,7 +35,7 @@ const post = (o) => window.ReactNativeWebView.postMessage(JSON.stringify(o));
 const data = { type: 'FeatureCollection', features: ${JSON.stringify(features)} };
 if (!window.maplibregl) { document.getElementById('off').style.display = 'flex'; }
 else {
-const m = new maplibregl.Map({ container: 'm', style: 'https://tiles.openfreemap.org/styles/dark',
+const m = new maplibregl.Map({ container: 'm', style: 'https://tiles.openfreemap.org/styles/${view === 'standard' ? 'liberty' : 'dark'}',
   center: [20, 10], zoom: 1, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false });
 m.touchZoomRotate.disableRotation();
 let sel = null;
@@ -80,8 +80,8 @@ type WebHandle = { injectJavaScript: (js: string) => void };
 const WebView = RNWebView as unknown as ComponentType<WebViewProps & { ref?: Ref<WebHandle> }>;
 
 /** Android and Huawei: OpenStreetMap through MapLibre. iOS uses Apple Maps (site-map.ios.tsx). */
-export function SiteMap({ sites, selected, onSelect, underTabs }: SiteMapProps) {
-  const html = useMemo(() => mapHtml(sites, underTabs), [sites, underTabs]);
+export function SiteMap({ sites, selected, onSelect, underTabs, view = 'dark' }: SiteMapProps) {
+  const html = useMemo(() => mapHtml(sites, underTabs, view), [sites, underTabs, view]);
   const web = useRef<WebHandle>(null);
   useEffect(() => {
     web.current?.injectJavaScript(selected ? `window.select && select(${JSON.stringify(selected)}); true;` : 'window.select && (select(null), unpad()); true;');

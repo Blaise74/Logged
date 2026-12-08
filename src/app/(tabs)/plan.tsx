@@ -2,9 +2,9 @@ import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { Column, TabBackdrop } from '@/components/backdrop';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Card, Chip, Field, H2, Muted, s as ui, Tile } from '@/components/ui';
+import { Button, Card, Chip, Field, Muted, s as ui, Tile } from '@/components/ui';
 import { C } from '@/constants/palette';
 import { num } from '@/lib/dates';
 import { getKv, setKv } from '@/lib/db';
@@ -31,7 +31,7 @@ const DEFAULTS: PlanPrefs = {
 
 type Tab = 'conditions' | 'interval' | 'gas' | 'weight';
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'conditions', label: 'Conditions' }, { id: 'interval', label: 'Interval' }, { id: 'gas', label: 'Gas' }, { id: 'weight', label: 'Weight' },
+  { id: 'conditions', label: 'Conditions' }, { id: 'interval', label: 'No-stop time' }, { id: 'gas', label: 'Gas plan' }, { id: 'weight', label: 'Weight' },
 ];
 
 type Slot = 'now' | 'in3' | 'am' | 'pm';
@@ -57,11 +57,11 @@ function Stepper({ label, value, unit, step, min, max, onChange }: {
     </Pressable>
   );
   return (
-    <View style={{ flex: 1, gap: 4 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       <Muted>{label}</Muted>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         {btn(-step, '−')}
-        <Text style={{ color: C.text, fontSize: 20, fontWeight: '700', minWidth: 58, textAlign: 'center' }}
+        <Text style={{ color: C.text, fontSize: 19, fontWeight: '700', minWidth: 66, textAlign: 'center' }}
           accessibilityLiveRegion="polite">{value} {unit}</Text>
         {btn(step, '+')}
       </View>
@@ -168,64 +168,90 @@ export default function PlanScreen() {
     ? `Planned${site.planned.depth !== undefined ? ` · about ${site.planned.depth} m` : ''}`
     : `${site.dives.length} ${site.dives.length === 1 ? 'dive' : 'dives'} logged · deepest ${site.deepest.toFixed(0)} m`;
 
+  const [sheet, setSheet] = useState<Tab | null>(null);
+  const spare = advice.ndlNow - p.minutes;
+  const ppLimit = Math.floor((1.4 / (p.o2 / 100) - 1) * 10);
+  const kg = worked ?? start;
+  const condSub = locked ? 'Part of Logged Pro'
+    : !site ? 'Choose a site'
+    : cond.state === 'loading' ? 'Checking…'
+    : cond.state === 'error' || !c ? 'Needs a connection'
+    : [c.swellM !== undefined ? `${c.swellM.toFixed(1)} m swell` : c.waveM !== undefined ? `${c.waveM.toFixed(1)} m waves` : undefined,
+      c.waterC !== undefined ? `${Math.round(c.waterC)}° water` : c.windKn !== undefined ? `${Math.round(c.windKn)} kn wind` : undefined].filter(Boolean).join(' · ') || 'Forecast ready';
+  const condValue = locked ? 'Forecast' : v ? v.text.split(/[.,:]/)[0] : cond.state === 'loading' ? '…' : '—';
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top']}>
       <TabBackdrop />
       <Column>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 120, gap: 14 }} keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
+      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 120, gap: 12 }}>
         <Text style={ui.h1} accessibilityRole="header">Plan a dive</Text>
 
         {/* Where */}
         <Pressable onPress={() => router.push('/plan/sites')} accessibilityRole="button" accessibilityLabel={site ? `Site: ${site.name}. Change site` : 'Choose a site'}
           style={({ pressed }) => [st.site, pressed && { opacity: 0.7 }]}>
           <View style={[st.pin, { backgroundColor: site?.planned ? C.sand : C.cyan }]}>
-            <Text style={{ color: C.bg, fontSize: 16, fontWeight: '900' }}>{site?.planned ? '★' : site ? String(Math.min(site.dives.length, 99)) : '+'}</Text>
+            <Text style={{ color: C.bg, fontSize: 15, fontWeight: '900' }}>{site?.planned ? '★' : site ? String(Math.min(site.dives.length, 99)) : '+'}</Text>
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: C.text, fontSize: 20, fontWeight: '800' }} numberOfLines={1}>{site?.name ?? 'Choose a site'}</Text>
-            <Muted>{site ? siteSub : 'Pick one you have dived, or add a new one'}</Muted>
+            <Text style={{ color: C.text, fontSize: 17, fontWeight: '800' }} numberOfLines={1}>{site?.name ?? 'Choose a site'}</Text>
+            <Muted style={{ fontSize: 13 }}>{site ? siteSub : 'Pick one you have dived, or add a new one'}</Muted>
           </View>
           <Text style={{ color: C.cyan, fontSize: 15, fontWeight: '700' }}>Change</Text>
         </Pressable>
 
         {/* What */}
-        <Card style={{ gap: 12 }}>
-          <View style={{ flexDirection: 'row', gap: 12 }}>
-            <Stepper label="Depth" value={p.depth} unit="m" step={3} min={6} max={40} onChange={(depth) => update({ depth })} />
-            <Stepper label="Bottom time" value={p.minutes} unit="min" step={5} min={10} max={90} onChange={(minutes) => update({ minutes })} />
+        <Card style={{ gap: 10, padding: 14 }}>
+          <Stepper label="Depth" value={p.depth} unit="m" step={3} min={6} max={40} onChange={(depth) => update({ depth })} />
+          <Stepper label="Bottom time" value={p.minutes} unit="min" step={5} min={10} max={90} onChange={(minutes) => update({ minutes })} />
+          <View style={{ gap: 6 }}>
+            <View style={st.setRow}>
+              <Muted>Gas</Muted>
+              <Text style={{ color: C.text, fontSize: 19, fontWeight: '700' }} accessibilityLiveRegion="polite">{p.o2 === 21 ? 'Air (21%)' : `EAN${p.o2}`}</Text>
+            </View>
+            <Slider value={p.o2} min={21} max={40} step={1} label="Oxygen percentage" onChange={(o2) => update({ o2 })} />
           </View>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            {[21, 32, 36].map((o2) => <Chip key={o2} label={o2 === 21 ? 'Air' : `EAN${o2}`} on={p.o2 === o2} onPress={() => update({ o2 })} />)}
-          </View>
-          {p.o2 > 21 && p.depth > Math.floor((1.4 / (p.o2 / 100) - 1) * 10) && (
-            <Text style={{ color: C.coral, fontSize: 15 }}>EAN{p.o2} is past a ppO₂ of 1.4 below {Math.floor((1.4 / (p.o2 / 100) - 1) * 10)} m.</Text>
+          {p.o2 > 21 && p.depth > ppLimit && (
+            <Text style={{ color: C.coral, fontSize: 14 }}>EAN{p.o2} is past a ppO₂ of 1.4 below {ppLimit} m.</Text>
           )}
         </Card>
 
-        {/* At a glance */}
+        {/* Answers: tap one for its details */}
         <View style={st.grid}>
-          <Tile label="No-stop time" value={advice.ndlNow >= 120 ? '120+ min' : `${advice.ndlNow} min`} />
-          <Tile label="Turn at" value={`${gas.turnBar} bar`} />
-          <Tile label="Weight" value={`${worked ?? start} kg`} />
+          <Answer label="No-stop time" value={advice.ndlNow >= 120 ? '120+ min' : `${advice.ndlNow} min`}
+            sub={spare >= 0 ? `${Math.min(spare, 99)} min to spare` : `${-spare} min over`} subColor={spare >= 0 ? C.cyan : C.coral}
+            onPress={() => setSheet('interval')} />
+          <Answer label="Gas" value={`Turn ${gas.turnBar} bar`} sub={`Surface with ${gas.endBar} bar`} subColor={gas.short ? C.coral : undefined}
+            onPress={() => setSheet('gas')} />
         </View>
+        <View style={st.grid}>
+          <Answer label="Conditions" value={condValue} valueColor={v && !locked ? LEVEL_COLOR[v.level] : undefined} sub={condSub}
+            onPress={() => setSheet('conditions')} />
+          <Answer label="Weight" value={`${kg} kg`} sub={`${p.suit} · ${p.tank === 'Aluminium' ? 'Al' : 'steel'} · ${p.water.toLowerCase()}`}
+            onPress={() => setSheet('weight')} />
+        </View>
+        <Muted style={{ textAlign: 'center', fontSize: 13 }}>Tap a card for details and settings</Muted>
+      </ScrollView>
+      </Column>
 
-        {/* Details, one at a time */}
-        <View style={st.tabs} accessibilityRole="tablist">
-          {TABS.map((t) => (
-            <Pressable key={t.id} onPress={() => update({ tab: t.id })} accessibilityRole="tab" accessibilityState={{ selected: p.tab === t.id }}
-              style={[st.tab, p.tab === t.id && st.tabOn]}>
-              <Text style={{ color: p.tab === t.id ? C.bg : C.soft, fontSize: 14, fontWeight: '700' }} numberOfLines={1}>{t.label}</Text>
+      <Modal visible={sheet !== null} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setSheet(null)}>
+        <View style={{ flex: 1, backgroundColor: C.solid }}>
+          <View style={st.sheetHead}>
+            <Text style={{ color: C.text, fontSize: 20, fontWeight: '800', flex: 1 }} accessibilityRole="header">
+              {sheet ? TABS.find((t) => t.id === sheet)?.label : ''}
+            </Text>
+            <Pressable onPress={() => setSheet(null)} accessibilityRole="button" hitSlop={10}>
+              <Text style={{ color: C.cyan, fontSize: 17, fontWeight: '700' }}>Done</Text>
             </Pressable>
-          ))}
-        </View>
+          </View>
+          <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 4, gap: 12, paddingBottom: 60 }} keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
 
-        {p.tab === 'conditions' && (
-          <Card style={{ gap: 10 }}>
+        {sheet === 'conditions' && (
+          <View style={{ gap: 10 }}>
             {locked ? (
               <>
-                <H2>Conditions forecast</H2>
                 <Muted>Wind, swell, sea temperature and a go or no-go verdict for {site?.name ?? 'your dive sites'}. Part of Logged Pro.</Muted>
-                <Button title="See Logged Pro" onPress={() => router.push('/pro')} />
+                <Button title="See Logged Pro" onPress={() => { setSheet(null); router.push('/pro'); }} />
               </>
             ) : site ? (
               <>
@@ -247,15 +273,15 @@ export default function PlanScreen() {
                 )}
               </>
             ) : (
-              <Muted>Choose a site above to see its forecast.</Muted>
+              <Muted>Choose a site to see its forecast.</Muted>
             )}
             {site?.planned?.notes ? <Text style={{ color: C.soft, fontSize: 15, lineHeight: 21 }}>{site.planned.notes}</Text> : null}
-          </Card>
+          </View>
         )}
 
-        {p.tab === 'interval' && (
-          <Card style={{ gap: 10 }}>
-            <View style={st.head}><H2>Surface interval</H2><Muted>{tissue.last ? `since dive #${tissue.last.number ?? '–'}` : 'no dives in 48 h'}</Muted></View>
+        {sheet === 'interval' && (
+          <View style={{ gap: 10 }}>
+            <Muted>{tissue.last ? `Surface interval since dive #${tissue.last.number ?? '–'}` : 'No dives in the last 48 h'}</Muted>
             {sinceSec !== undefined && (
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
                 <Text style={{ color: C.cyan, fontSize: 36, fontWeight: '800' }}>{fmtDuration(sinceSec)}</Text>
@@ -280,15 +306,12 @@ export default function PlanScreen() {
             <Muted style={{ fontSize: 12 }}>
               Estimate from your logged profiles (Bühlmann ZHL-16C, GF high 85). Your dive computer has the final say underwater.
             </Muted>
-          </Card>
+          </View>
         )}
 
-        {p.tab === 'gas' && (
-          <Card style={{ gap: 10 }}>
-            <View style={st.head}>
-              <H2>Gas plan</H2>
-              <Muted>{logged.lpm ? `${logged.lpm} L/min over ${logged.count} dives` : 'no tank data logged'}</Muted>
-            </View>
+        {sheet === 'gas' && (
+          <View style={{ gap: 10 }}>
+            <Muted>{logged.lpm ? `Your air use: ${logged.lpm} L/min over ${logged.count} dives` : 'No tank data logged yet, so this uses 18 L/min'}</Muted>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <Field minWidth={80} label="Tank (L)" value={p.tankL} onChange={(tankL) => update({ tankL })} keyboard="decimal-pad" placeholder="e.g. 12" />
               <Field minWidth={80} label="Start (bar)" value={p.startBar} onChange={(startBar) => update({ startBar })} keyboard="number-pad" placeholder="e.g. 200" />
@@ -304,31 +327,34 @@ export default function PlanScreen() {
               {p.minutes} min at {p.depth} m uses about {gas.usedBar} bar.{' '}
               {gas.short ? `That leaves less than 50 bar. Keep it to ${gasMax} min or take a bigger tank.` : `You could stay up to ${gasMax} min and keep 50 bar.`}
             </Text>
-          </Card>
+          </View>
         )}
 
-        {p.tab === 'weight' && (
-          <Card style={{ gap: 10 }}>
+        {sheet === 'weight' && (
+          <View style={{ gap: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-              <Text style={{ color: C.text, fontSize: 36, fontWeight: '800' }}>{worked ?? start} kg</Text>
+              <Text style={{ color: C.cyan, fontSize: 36, fontWeight: '800' }}>{kg} kg</Text>
               <Text style={{ color: C.soft, fontSize: 14, lineHeight: 20, flex: 1 }}>
                 {worked !== undefined
                   ? `What worked last time with this setup. The rule of thumb says ${start} kg.`
-                  : 'A starting point from rules of thumb. Do a buoyancy check at the surface and adjust.'}
+                  : 'A starting point. Do a buoyancy check at the surface and adjust.'}
               </Text>
             </View>
             <Muted>Suit</Muted>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
               {SUITS.map((x) => <Chip key={x} label={x} on={p.suit === x} onPress={() => update({ suit: x })} />)}
+            </ScrollView>
+            <View style={st.setRow}>
+              <Muted>Tank</Muted>
+              <Segmented options={TANKS.map((x) => ({ id: x, label: x }))} value={p.tank} onChange={(tank) => update({ tank })} />
             </View>
-            <Muted>Tank and water</Muted>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {TANKS.map((x) => <Chip key={x} label={x} on={p.tank === x} onPress={() => update({ tank: x })} />)}
-              {(['Salt', 'Fresh'] as const).map((x) => <Chip key={x} label={`${x} water`} on={p.water === x} onPress={() => update({ water: x })} />)}
+            <View style={st.setRow}>
+              <Muted>Water</Muted>
+              <Segmented options={(['Salt', 'Fresh'] as const).map((x) => ({ id: x, label: x }))} value={p.water} onChange={(water) => update({ water })} />
             </View>
             <Field label="Your weight (kg), optional" value={p.bodyKg} onChange={(bodyKg) => update({ bodyKg })} keyboard="decimal-pad" placeholder="e.g. 75" />
             <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
-              <Field label="What worked (kg)" value={kgDraft} onChange={setKgDraft} keyboard="decimal-pad" placeholder={`e.g. ${worked ?? start}`} />
+              <Field label="What worked (kg)" value={kgDraft} onChange={setKgDraft} keyboard="decimal-pad" placeholder={`e.g. ${kg}`} />
               <View style={{ width: 120 }}>
                 <Button title="Save" kind="ghost" disabled={num(kgDraft) === undefined} onPress={() => {
                   update({ worked: { ...p.worked, [setupKey(setup)]: num(kgDraft)! } });
@@ -336,24 +362,86 @@ export default function PlanScreen() {
                 }} />
               </View>
             </View>
-          </Card>
+          </View>
         )}
-      </ScrollView>
-      </Column>
+          </ScrollView>
+        </View>
+      </Modal>
     </SafeAreaView>
+  );
+}
+
+/** A drag slider that snaps to whole steps. Tap the track or drag the knob. */
+function Slider({ value, min, max, step, label, onChange }: {
+  value: number; min: number; max: number; step: number; label: string; onChange: (v: number) => void;
+}) {
+  const [w, setW] = useState(0);
+  const at = (x: number) => {
+    const inner = Math.max(1, w - 26);
+    const raw = min + (Math.max(0, Math.min(inner, x - 13)) / inner) * (max - min);
+    const v = Math.round(raw / step) * step;
+    if (v !== value) onChange(Math.max(min, Math.min(max, v)));
+  };
+  const f = (value - min) / (max - min);
+  return (
+    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ height: 36, justifyContent: 'center' }}
+      onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true}
+      onResponderGrant={(e) => at(e.nativeEvent.locationX)} onResponderMove={(e) => at(e.nativeEvent.locationX)}
+      onResponderTerminationRequest={() => false}
+      accessible accessibilityRole="adjustable" accessibilityLabel={label} accessibilityValue={{ min, max, now: value }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={(e) => onChange(Math.max(min, Math.min(max, value + (e.nativeEvent.actionName === 'increment' ? step : -step))))}>
+      <View pointerEvents="none" style={{ height: 6, borderRadius: 3, backgroundColor: C.cardHi, marginHorizontal: 13 }}>
+        <View style={{ width: `${f * 100}%`, height: 6, borderRadius: 3, backgroundColor: C.cyan }} />
+      </View>
+      <View pointerEvents="none" style={{ position: 'absolute', left: f * Math.max(0, w - 26), width: 26, height: 26, borderRadius: 13, backgroundColor: C.text, borderWidth: 3, borderColor: C.cyan }} />
+    </View>
+  );
+}
+
+/** A small segmented switch for two or three choices. */
+function Segmented<T extends string | number>({ options, value, onChange }: { options: { id: T; label: string }[]; value: T; onChange: (v: T) => void }) {
+  return (
+    <View style={st.seg} accessibilityRole="radiogroup">
+      {options.map((o) => {
+        const on = o.id === value;
+        return (
+          <Pressable key={String(o.id)} onPress={() => onChange(o.id)} accessibilityRole="radio" accessibilityState={{ selected: on }}
+            style={[st.segItem, on && { backgroundColor: C.cyan }]}>
+            <Text style={{ color: on ? C.bg : C.text, fontSize: 14, fontWeight: on ? '800' : '600' }} numberOfLines={1}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** One answer card: a label, the answer, a line of context. Tap for details. */
+function Answer({ label, value, sub, subColor, valueColor, onPress }: {
+  label: string; value: string; sub: string; subColor?: string; valueColor?: string; onPress: () => void;
+}) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value}. ${sub}`} accessibilityHint="Shows details"
+      style={({ pressed }) => [st.answer, pressed && { opacity: 0.7 }]}>
+      <Text style={{ color: C.muted, fontSize: 13 }}>{label}</Text>
+      <Text style={{ color: valueColor ?? C.text, fontSize: 21, fontWeight: '800' }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{value}</Text>
+      <Text style={{ color: subColor ?? C.soft, fontSize: 13 }} numberOfLines={2}>{sub}</Text>
+    </Pressable>
   );
 }
 
 const st = StyleSheet.create({
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' },
-  grid: { flexDirection: 'row', gap: 8 },
+  grid: { flexDirection: 'row', gap: 10 },
   line: { flexDirection: 'row', justifyContent: 'space-between', gap: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: C.line },
   lineL: { color: C.text, fontSize: 15, flex: 1 },
   lineR: { fontSize: 15, fontWeight: '700', textAlign: 'right' },
-  site: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.card, borderRadius: 16, padding: 14, minHeight: 72 },
-  pin: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  tabs: { flexDirection: 'row', backgroundColor: C.card, borderRadius: 14, padding: 4, gap: 4 },
-  tab: { flex: 1, minHeight: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  tabOn: { backgroundColor: C.cyan },
-  step: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.cardHi, alignItems: 'center', justifyContent: 'center' },
+  site: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.card, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, minHeight: 60 },
+  pin: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  step: { width: 38, height: 38, borderRadius: 19, backgroundColor: C.cardHi, alignItems: 'center', justifyContent: 'center' },
+  setRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  seg: { flexDirection: 'row', backgroundColor: C.cardHi, borderRadius: 11, padding: 3 },
+  segItem: { minHeight: 34, paddingHorizontal: 14, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  answer: { flex: 1, backgroundColor: C.card, borderRadius: 16, padding: 12, gap: 2, minHeight: 92, borderWidth: 1, borderColor: C.line },
+  sheetHead: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 18, paddingBottom: 12 },
 });
