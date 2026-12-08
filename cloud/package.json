@@ -1,0 +1,23 @@
+{
+  "name": "logged-cloud",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:init": "wrangler d1 execute logged --remote --file=schema.sql",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx test/e2e.mts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "@noble/curves": "^2.5.0",
+    "@noble/hashes": "^2.5.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261207.1",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "wrangler": "^4.171.1"
+  }
+}

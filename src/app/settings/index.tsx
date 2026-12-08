@@ -1,7 +1,9 @@
 import Constants from 'expo-constants';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
-import { Alert, ScrollView, Switch, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { TESTER_ALLOWED, usePro } from '@/lib/pro';
 import { C } from '@/constants/palette';
 import { NavCard } from '@/components/nav-card';
 import { Button, Card, Field, H2, Muted, s as ui } from '@/components/ui';
@@ -17,10 +19,24 @@ export default function SettingsScreen() {
   const db = useSQLiteContext();
   const resetApp = useResetApp();
   const [name, setName] = useState('');
+  const { tester, setTester } = usePro();
+  const taps = useRef({ n: 0, at: 0 });
+  /** Tap the version seven times to switch tester Pro on or off (test builds only). */
+  const onVersion = () => {
+    if (!TESTER_ALLOWED) return;
+    const now = Date.now();
+    taps.current = { n: now - taps.current.at < 1500 ? taps.current.n + 1 : 1, at: now };
+    if (taps.current.n < 7) return;
+    taps.current.n = 0;
+    setTester(!tester).then(() => {
+      if (tester) Alert.alert('Tester Pro is off');
+      else Alert.alert('Tester Pro is on', 'Every Pro screen is unlocked on this phone.', [{ text: 'OK' }, { text: 'See Pro', onPress: () => router.push('/pro') }]);
+    });
+  };
   useEffect(() => { getKv<string>(db, 'diverName', '').then(setName); }, [db]);
   const deleteAll = () => Alert.alert(
     'Delete all your data?',
-    'This deletes every dive, dive site, buddy, photo, voice note, gear item and setting from Logged on this phone. It can’t be undone. Export or share anything you want to keep first.',
+    'This deletes every dive, dive site, buddy, photo, voice note, gear item and setting from Logged on this phone, and your Logged Pro backup if you have one. It can’t be undone. Export or share anything you want to keep first.',
     [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete everything', style: 'destructive', onPress: async () => { await wipeEverything(db); resetApp(); } },
@@ -31,6 +47,7 @@ export default function SettingsScreen() {
     <ScrollView style={{ flex: 1, backgroundColor: 'transparent' }} contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 48 }}>
       <Text style={ui.h1} accessibilityRole="header">Settings</Text>
       <NavCard href="/pro" title="Logged Pro" sub="Forecasts, backup and sync, Garmin sync and more" />
+      <NavCard href="/cloud" title="Backup and sync" sub="Your logbook on all your phones, and Garmin" />
       <NavCard href="/settings/appearance" title="Appearance" sub={current ? `${current} · wallpapers and colours` : 'Wallpapers and colours'} />
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -51,7 +68,7 @@ export default function SettingsScreen() {
       </Card>
       <Card>
         <H2>Your data</H2>
-        <Muted>Logged has no account and keeps nothing on a server, so all your data is here on this phone. Deleting the app also removes it.</Muted>
+        <Muted>Logged has no account. Unless you use Logged Pro’s backup, your data is only here on this phone, and deleting the app removes it.</Muted>
         <Button title="Delete all my data" kind="ghost" onPress={deleteAll} />
       </Card>
       <H2>About and legal</H2>
@@ -64,7 +81,9 @@ export default function SettingsScreen() {
         <Muted>Questions, problems or privacy requests: {CONTACT}</Muted>
       </Card>
       <View style={{ alignItems: 'center', paddingTop: 6 }}>
-        <Muted>Logged {Constants.expoConfig?.version ?? ''}</Muted>
+        <Pressable onPress={onVersion} hitSlop={12} accessible={false}>
+          <Muted>Logged {Constants.expoConfig?.version ?? ''} ({Constants.expoConfig?.ios?.buildNumber ?? ''}){tester ? ' · tester Pro' : ''}</Muted>
+        </Pressable>
       </View>
     </ScrollView>
   );

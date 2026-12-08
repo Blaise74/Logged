@@ -1,0 +1,37 @@
+# Logged cloud: one Cloudflare Worker for every Pro feature.
+# setup.sh fills in the ids below. Secrets are set with `wrangler secret put`, never written here.
+name = "logged-cloud"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "logged"
+database_id = "REPLACE_WITH_D1_ID"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "logged-files"
+
+# Cloudflare's own speech-to-text (Whisper) for voice notes.
+[ai]
+binding = "AI"
+
+[vars]
+# Switch each feature on once its sign-up is done. "1" = on.
+FEATURE_BACKUP = "1"
+FEATURE_BUDDY = "1"
+FEATURE_FISH = "0"
+FEATURE_VOICE = "1"
+FEATURE_GARMIN = "0"
+FEATURE_STAMPS = "1"
+FEATURE_HUAWEI = "0"
+# Model for fish ID. Opus is the most accurate; Haiku costs about a fifth as much per photo.
+FISH_MODEL = "claude-opus-5-5"
+# Huawei's subscription server for your app's region (see SETUP.md).
+HUAWEI_SUBSCR_URL = "https://subscr-dre.iap.cloud.huawei.eu"
+
+# Daily tidy-up (old replay guards, collected Garmin files, unclaimed buddy dives).
+[triggers]
+crons = ["0 3 * * *"]

@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { Button, Card, H2, Muted, Tile, s as ui } from '@/components/ui';
 import { C } from '@/constants/palette';
+import { BuddyInbox } from '@/components/pro-cards';
 import { buddies, type Buddy } from '@/lib/insights';
 import { useDives } from '@/lib/use-dives';
 
@@ -43,6 +44,7 @@ export default function BuddiesScreen() {
       </View>
       <Button title="Scan a buddy's dive" onPress={() => router.push('/buddy/scan')} />
       <Muted>To sign a dive for your buddy, open the dive and tap Swap with a buddy.</Muted>
+      <BuddyInbox />
 
       {!top ? (
         <Card><Muted>No buddies yet. Add a buddy when you edit a dive, and everyone you dive with shows up here.</Muted></Card>

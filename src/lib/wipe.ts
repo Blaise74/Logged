@@ -1,6 +1,9 @@
 import { Directory, Paths } from 'expo-file-system';
 import * as SecureStore from 'expo-secure-store';
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { cloudFetch } from './cloud/client';
+import { cloudConfigured } from './cloud/config';
+import { getKv } from './db';
 import { stopSurfaceTimer } from './widgets';
 
 /**
@@ -9,6 +12,10 @@ import { stopSurfaceTimer } from './widgets';
  * stays (empty), so the app keeps working.
  */
 export async function wipeEverything(db: SQLiteDatabase) {
+  // Logged Pro: delete the backup, buddy dives and Garmin link on the server too, while this phone's key still exists.
+  if (cloudConfigured() && (await getKv<string | null>(db, 'cloudLastSync', null))) {
+    try { await cloudFetch(db, 'POST', '/v1/forget'); } catch { /* Offline: covered by asking us in the privacy policy. */ }
+  }
   await db.execAsync('DELETE FROM dives; DELETE FROM kv; DELETE FROM gear; DELETE FROM kits; DELETE FROM packs;');
   try {
     for (const entry of new Directory(Paths.document).list()) {

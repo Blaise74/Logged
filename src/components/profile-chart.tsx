@@ -7,7 +7,7 @@ import type { Sample } from '@/lib/types';
 
 const H = 220, PAD_T = 10, PAD_B = 8;
 /** Right-hand strip kept free of the profile, so depth labels never sit on the line. */
-const GUTTER = 38;
+const GUTTER = 50;
 
 /** Depth profile with temperature, fast-ascent marks and a replay marker you can play or tap to move. */
 export function ProfileChart({ samples }: { samples: Sample[] }) {
@@ -108,7 +108,7 @@ export function ProfileChart({ samples }: { samples: Sample[] }) {
             ))}
             <Rect x={0} y={Y(3)} width={w - GUTTER} height={Y(6) - Y(3)} fill={C.coral} opacity={0.08} />
             <Path d={area} fill={C.cyan} opacity={0.15} />
-            {tempLine ? <Path d={tempLine} stroke={C.sand} strokeWidth={1.5} strokeDasharray="2 3" fill="none" /> : null}
+            {tempLine ? <Path d={tempLine} stroke={C.sand} strokeWidth={1.5} opacity={0.8} fill="none" /> : null}
             <Path d={line} stroke={C.cyan} strokeWidth={2.5} fill="none" strokeLinejoin="round" />
             {warn.map((d, i) => <Path key={i} d={d} stroke={C.coral} strokeWidth={4} fill="none" strokeLinecap="round" />)}
             {at && t !== null && (
@@ -126,7 +126,7 @@ export function ProfileChart({ samples }: { samples: Sample[] }) {
           <Text style={st.playText}>▶  Replay</Text>
         </Pressable>
         <Text style={st.legend}>
-          <Text style={{ color: C.cyan }}>━</Text> depth   <Text style={{ color: C.sand }}>┅</Text> temp   <Text style={{ color: C.coral }}>━</Text> ascent over 10 m/min
+          <Text style={{ color: C.cyan }}>━</Text> depth   <Text style={{ color: C.sand }}>━</Text> temp   <Text style={{ color: C.coral }}>━</Text> ascent over 10 m/min
         </Text>
       </View>
     </View>
@@ -137,7 +137,7 @@ function Read({ label, value, warn }: { label: string; value: string; warn?: boo
   return (
     <View style={{ flex: 1 }}>
       <Text style={st.readLabel}>{label}</Text>
-      <Text style={[st.readValue, warn && { color: C.coral }]} numberOfLines={1}>{value}</Text>
+      <Text style={[st.readValue, warn && { color: C.coral }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{value}</Text>
     </View>
   );
 }

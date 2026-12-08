@@ -44,6 +44,7 @@ export default function Me() {
         <NavCard href="/me/challenges" title="Challenges and badges" sub="Monthly goals and milestones" />
         <NavCard href="/me/buddies" title="Buddies" sub="Everyone you've dived with" />
         <NavCard href="/me/certs" title="Certifications" sub="Your cards, ready offline" />
+        <NavCard href="/me/stamps" title="Stamp passport" sub="Stamps from the dive centres you visit" />
         <NavCard href="/gear" title="Gear" sub="Gear locker, kits, packing lists and service reminders" />
         <NavCard href="/settings" title="Settings" sub="Wallpapers, colours, privacy and legal" />
 

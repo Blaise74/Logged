@@ -3,6 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { QrCode } from '@/components/qr';
+import { SendOnline } from '@/components/pro-cards';
 import { Button, Card, Field, H1, H2, Muted, Row } from '@/components/ui';
 import { C } from '@/constants/palette';
 import { encode, summary, verify } from '@/lib/buddy-core';
@@ -53,6 +54,7 @@ export default function BuddySwapScreen() {
       <View style={{ alignItems: 'center' }}><QrCode value={code} size={size} /></View>
       <Muted style={{ textAlign: 'center' }}>Signed as {me.name}. Turn your screen brightness up if it won&apos;t scan.</Muted>
       <Button title="Scan my buddy's code" onPress={() => router.push({ pathname: '/buddy/scan', params: { dive: d.id } })} />
+      <SendOnline dive={d} />
 
       <Card>
         <H2>Signed by</H2>

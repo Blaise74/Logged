@@ -6,6 +6,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MiniProfile } from '@/components/mini-profile';
+import { FishId, VoiceToText } from '@/components/pro-cards';
 import { Button, Card, Chip, Field, H2, Muted, s as ui } from '@/components/ui';
 import { C } from '@/constants/palette';
 import { newId, saveDive } from '@/lib/db';
@@ -191,6 +192,9 @@ export default function AfterDiveScreen() {
             </View>
           </>
         )}
+        {d.voiceNote && !rec.isRecording && (
+          <VoiceToText audio={d.voiceNote.file} onText={(t) => save({ notes: [d.notes, t].filter(Boolean).join('\n\n') })} />
+        )}
         <Muted style={{ fontSize: 12 }}>Record on the boat while it&apos;s fresh, then add what you saw below.</Muted>
       </Card>
 
@@ -233,6 +237,7 @@ export default function AfterDiveScreen() {
                 {t !== undefined ? `${clock(t)} into the dive at ${(depthAt(d.samples, t) ?? 0).toFixed(1)} m` : open.takenAt ? `Taken ${new Date(open.takenAt).toLocaleString()}` : 'No time in this photo'}
               </Muted>
               <Field label="Caption" value={caption} onChange={setCaption} placeholder="e.g. Turtle on the wall" />
+              <FishId photo={open.file} region={[d.site, d.log?.country].filter(Boolean).join(', ') || undefined} have={species} onAdd={(n) => addSpecies(n)} />
               <Button title="Done" onPress={async () => {
                 await save({ photos: photos.map((p) => (p.id === open.id ? { ...p, caption: caption.trim() || undefined } : p)) });
                 setOpen(null);

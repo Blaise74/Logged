@@ -47,3 +47,13 @@ async function writeSecret(db: SQLiteDatabase, secret: string) {
 }
 
 export const setDiverName = (db: SQLiteDatabase, name: string) => setKv(db, 'diverName', name.trim());
+
+/**
+ * Moves this phone onto the identity in a recovery code, so it can read the
+ * backup made by your old phone. Buddy signatures you made before keep working.
+ */
+export async function restoreIdentity(db: SQLiteDatabase, secretHex: string, publicHex: string) {
+  await writeSecret(db, secretHex);
+  await setKv(db, 'signingKey', publicHex);
+  await setKv(db, 'cloudSync', { cursor: 0, hashes: {} });
+}

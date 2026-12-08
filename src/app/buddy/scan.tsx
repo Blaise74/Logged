@@ -8,6 +8,8 @@ import { C } from '@/constants/palette';
 import { decode, findMatch, withSignature, type Decoded } from '@/lib/buddy-core';
 import { newId, saveDive } from '@/lib/db';
 import { useDives } from '@/lib/use-dives';
+import { StampResult } from '@/components/stamp-result';
+import { readStamp, STAMP_PREFIX, type ReadStamp } from '@/lib/stamps-core';
 
 type Done = { diveId: string; added: boolean; name: string };
 
@@ -19,14 +21,18 @@ export default function ScanScreen() {
   const [perm, ask] = useCameraPermissions();
   const [found, setFound] = useState<Decoded>();
   const [done, setDone] = useState<Done>();
+  const [stamp, setStamp] = useState<ReadStamp>();
   const busy = useRef(false);
 
   const onScan = ({ data }: { data: string }) => {
-    if (busy.current || found) return;
+    if (busy.current || found || stamp) return;
     busy.current = true;
-    setFound(decode(data));
+    if (data.startsWith(STAMP_PREFIX)) setStamp(readStamp(data));
+    else setFound(decode(data));
   };
-  const again = () => { setFound(undefined); busy.current = false; };
+  const again = () => { setFound(undefined); setStamp(undefined); busy.current = false; };
+
+  if (stamp) return <StampResult read={stamp} onAgain={again} />;
 
   if (done) {
     return (

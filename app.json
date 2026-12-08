@@ -137,6 +137,9 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "testerUnlock": true
     }
   }
 }

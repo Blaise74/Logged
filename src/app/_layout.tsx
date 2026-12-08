@@ -13,6 +13,7 @@ import { PlannedProvider } from '@/lib/use-planned';
 import { ResetBoundary } from '@/lib/reset';
 import { ProProvider } from '@/lib/pro';
 import { WelcomeGate } from '@/components/welcome-gate';
+import { AutoSync } from '@/lib/cloud/auto-sync';
 
 const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: 'transparent', card: C.nav, text: C.text, primary: C.cyan, border: C.line } };
 
@@ -68,6 +69,9 @@ function AppStack() {
             <Stack.Screen name="settings/appearance" options={{ title: '' }} />
             <Stack.Screen name="legal/[doc]" options={{ title: '' }} />
             <Stack.Screen name="pro" options={{ title: '' }} />
+            <Stack.Screen name="cloud" options={{ title: '' }} />
+            <Stack.Screen name="me/stamps" options={{ title: '' }} />
+            <Stack.Screen name="settings/shop" options={{ title: '' }} />
             <Stack.Screen name="me/buddies" options={{ title: '' }} />
             <Stack.Screen name="me/certs" options={{ title: '' }} />
             <Stack.Screen name="me/challenges" options={{ title: '' }} />
@@ -91,6 +95,7 @@ export default function RootLayout() {
               <StatusBar style="light" />
               <View style={{ flex: 1 }}>
                 <AppStack />
+                <AutoSync />
                 <WelcomeGate />
                 <NightFilter />
               </View>
