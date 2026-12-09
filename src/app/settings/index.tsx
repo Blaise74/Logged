@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { getAppLock, lockName, setAppLock } from '@/lib/app-lock';
 import { getAccount, type AccountInfo } from '@/lib/cloud/account';
@@ -102,7 +102,7 @@ export default function SettingsScreen() {
       </Card>
       <View style={{ alignItems: 'center', paddingTop: 6 }}>
         <Pressable onPress={onVersion} hitSlop={12} accessible={false}>
-          <Muted>Logged {Constants.expoConfig?.version ?? ''} ({Constants.expoConfig?.ios?.buildNumber ?? ''}){tester ? ' · tester Pro' : ''}</Muted>
+          <Muted>Version {Constants.expoConfig?.version ?? ''} · build {(Platform.OS === 'android' ? Constants.expoConfig?.android?.versionCode : Constants.expoConfig?.ios?.buildNumber) ?? ''}{tester ? ' · tester Pro' : ''}</Muted>
         </Pressable>
       </View>
     </ScrollView>
