@@ -4,7 +4,7 @@ import { PanResponder, Pressable, ScrollView, StyleSheet, Text, View, useWindowD
 import Svg, { Circle, Defs, Line, Path, Polygon, RadialGradient, Stop } from 'react-native-svg';
 import { Chip, H1, Muted, Tile } from '@/components/ui';
 import { C, themed } from '@/constants/palette';
-import { buildPath, extent, pointAt, project, sampleIndexAt } from '@/lib/replay';
+import { buildPath, extent, newRouteSeed, pointAt, project, sampleIndexAt } from '@/lib/replay';
 import { useDives } from '@/lib/use-dives';
 
 const SPEEDS = [30, 60, 120] as const;
@@ -19,7 +19,9 @@ export default function ReplayScreen() {
   const W = Math.min(screen, 760) - 40;
   const H = Math.round(W * 1.05);
 
-  const path = useMemo(() => (d ? buildPath(d.samples, d.id) : []), [d]);
+  // A new random route every time the replay opens, and on "New route".
+  const [seed, setSeed] = useState(newRouteSeed);
+  const path = useMemo(() => (d ? buildPath(d.samples, seed) : []), [d, seed]);
   const E = useMemo(() => extent(path) * 1.15, [path]);
   const end = path.length ? path[path.length - 1].t : 0;
   const maxD = Math.max(5, d?.maxDepth ?? 5);
@@ -166,6 +168,8 @@ export default function ReplayScreen() {
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {SPEEDS.map((s) => <Chip key={s} label={`${s}×`} on={speed === s} onPress={() => setSpeed(s)} />)}
+        <View style={{ flex: 1 }} />
+        <Chip label="🔀 New route" on={false} onPress={() => { setSeed(newRouteSeed()); setT(0); setPlaying(true); }} />
       </View>
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -174,7 +178,7 @@ export default function ReplayScreen() {
         <Tile label="No-stop" value={sNow?.ndl !== undefined ? `${Math.round(sNow.ndl / 60)} min` : '–'} />
       </View>
 
-      <Muted>Depth and time come from your dive computer. Computers don&apos;t record where you swam, so the route across the reef is drawn for show.</Muted>
+      <Muted>Depth and time come from your dive computer. Computers don&apos;t record where you swam, so the route across the reef is made up, and changes each time. Tap New route for another.</Muted>
     </ScrollView>
   );
 }

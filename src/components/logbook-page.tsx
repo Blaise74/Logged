@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path, Text as SvgText } from 'react-native-svg';
 import { ProfileChart } from '@/components/profile-chart';
 import { C, themed } from '@/constants/palette';
@@ -11,7 +11,7 @@ import type { Dive } from '@/lib/types';
  * the profile, the tank, conditions, what kind of dive, gear, who ran it,
  * notes, and the sign-off box at the bottom.
  */
-export function LogbookPage({ d }: { d: Dive }) {
+export function LogbookPage({ d, onSign }: { d: Dive; onSign?: () => void }) {
   const log = d.log ?? {};
   const start = new Date(d.start);
   const date = start.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -122,16 +122,30 @@ export function LogbookPage({ d }: { d: Dive }) {
       </Section>
 
       <Section title="Verified by" last>
-        {d.signatures?.length ? d.signatures.map((sg) => (
+        {d.signatures?.map((sg) => (
           <View key={sg.key} style={st.signed}>
             <Text style={st.signName}>{sg.name}</Text>
             <Text style={st.sub}>Signed {new Date(sg.at).toLocaleDateString()} · digital signature checked</Text>
           </View>
-        )) : (
-          <View style={st.signBox}>
-            <Text style={st.sub}>Buddy, divemaster or instructor signature</Text>
-          </View>
-        )}
+        ))}
+        {d.handSignatures?.map((h) => (
+          <Pressable key={h.id} onPress={onSign} disabled={!onSign} style={st.signed} accessibilityLabel={`Signed by ${h.name}`}>
+            <Svg width="100%" height={70} viewBox="0 0 300 120" preserveAspectRatio="xMinYMid meet">
+              <Path d={h.path} stroke={C.text} strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            </Svg>
+            <Text style={[st.value, { fontWeight: '700' }]}>{h.name}{h.role ? ` · ${h.role}` : ''}{h.cert ? ` · ${h.cert}` : ''}</Text>
+            <Text style={st.sub}>Signed on this phone {new Date(h.at).toLocaleDateString()}</Text>
+          </Pressable>
+        ))}
+        {!d.signatures?.length && !d.handSignatures?.length ? (
+          <Pressable onPress={onSign} disabled={!onSign} style={st.signBox} accessibilityRole="button" accessibilityLabel="Add a signature">
+            <Text style={st.sub}>{onSign ? 'Tap to sign: buddy, divemaster or instructor' : 'Buddy, divemaster or instructor signature'}</Text>
+          </Pressable>
+        ) : onSign ? (
+          <Pressable onPress={onSign} accessibilityRole="button" style={{ paddingVertical: 6 }}>
+            <Text style={{ color: C.cyan, fontWeight: '700', fontSize: 15 }}>+ Add another signature</Text>
+          </Pressable>
+        ) : null}
       </Section>
     </View>
   );
@@ -232,6 +246,6 @@ const st = themed(() => StyleSheet.create({
   gaugeFill: { height: '100%', backgroundColor: C.cyan, borderRadius: 6 },
   notes: { color: C.soft, fontSize: 15, lineHeight: 22 },
   signBox: { height: 84, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: C.lineHi, justifyContent: 'flex-end', padding: 10 },
-  signed: { borderRadius: 12, borderWidth: 1, borderColor: C.cyan, padding: 12, gap: 2 },
+  signed: { borderRadius: 12, borderWidth: 1, borderColor: C.cyan, padding: 12, gap: 2, marginBottom: 8 },
   signName: { color: C.text, fontSize: 20, fontStyle: 'italic', fontWeight: '600' },
 }));

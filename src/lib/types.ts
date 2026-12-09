@@ -52,6 +52,8 @@ export interface Dive {
   voiceNote?: VoiceNote;
   /** Buddies who signed this dive, by scanning codes in Logged. */
   signatures?: Signature[];
+  /** Signatures drawn with a finger on this phone, e.g. by a divemaster who doesn't have Logged. */
+  handSignatures?: HandSignature[];
   /** The logbook-page details: conditions, tank, operator and so on. */
   log?: LogDetails;
 }
@@ -92,6 +94,16 @@ export interface Signature {
   key: string;
   sig: string;
   /** When it was added to this log. */
+  at: string;
+}
+
+/** A signature drawn with a finger. `path` is SVG path data in a 300 × 120 box. */
+export interface HandSignature {
+  id: string;
+  name: string;
+  role?: 'Buddy' | 'Divemaster' | 'Instructor';
+  cert?: string;
+  path: string;
   at: string;
 }
 

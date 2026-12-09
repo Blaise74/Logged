@@ -58,7 +58,7 @@ export default function DiveScreen() {
         <LogEditor key={d.id} dive={d} onSave={saveEdit} onCancel={() => setEditing(false)} />
       ) : (
         <>
-          <LogbookPage d={d} />
+          <LogbookPage d={d} onSign={() => router.push({ pathname: '/dive/sign/[id]', params: { id: d.id } })} />
           <Button title="Edit logbook page" kind="ghost" onPress={() => setEditing(true)} />
         </>
       )}
