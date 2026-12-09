@@ -135,7 +135,7 @@ export default function ImportScreen() {
 
         <Card style={{ gap: 8 }}>
           <Text style={{ color: C.text, fontWeight: '700', fontSize: 16 }}>From a computer</Text>
-          <Muted>Open logged.thefallguy.co.za/sync on your computer, plug in your dive watch, and scan the code it shows.</Muted>
+          <Muted>Open logged-cloud.blaise-646.workers.dev/sync on your computer, plug in your dive watch, and scan the code it shows.</Muted>
           <Button title="Scan a code from the computer" kind="ghost" onPress={() => router.push('/buddy/scan')} />
         </Card>
 

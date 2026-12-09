@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "logged",
+    "scheme": ["logged", "app.logged.divelog"],
     "userInterfaceStyle": "dark",
     "ios": {
       "icon": "./assets/images/icon.png",
@@ -49,7 +49,7 @@
           }
         ]
       },
-      "buildNumber": "14",
+      "buildNumber": "15",
       "usesAppleSignIn": true
     },
     "android": {
@@ -76,7 +76,7 @@
           "apiKey": "AIzaSyCdSB7ilKIzOmnuYzS-DnvQR2YNuH6LqzA"
         }
       },
-      "versionCode": 14
+      "versionCode": 15
     },
     "web": {
       "output": "server",
@@ -158,8 +158,8 @@
         "url": "https://logged-cloud.blaise-646.workers.dev"
       },
       "google": {
-        "iosClientId": "",
-        "androidClientId": "",
+        "iosClientId": "1015948951558-s72dv0u1geuf823vutqau0qf2ecrv624.apps.googleusercontent.com",
+        "androidClientId": "1015948951558-os1u88etb7499osor5abdoegnkiou3rf.apps.googleusercontent.com",
         "webClientId": ""
       }
     }

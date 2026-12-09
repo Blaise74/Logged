@@ -34,7 +34,7 @@ FEATURE_HUAWEI = "0"
 # Cloudflare Email Service (see SETUP.md). Without them, email sign-in stays off.
 FEATURE_ACCOUNT = "1"
 APPLE_AUDIENCES = "app.logged.divelog"
-GOOGLE_CLIENT_IDS = ""
+GOOGLE_CLIENT_IDS = "1015948951558-s72dv0u1geuf823vutqau0qf2ecrv624.apps.googleusercontent.com,1015948951558-os1u88etb7499osor5abdoegnkiou3rf.apps.googleusercontent.com"
 EMAIL_FROM = ""
 # Model for fish ID. Opus is the most accurate; Haiku costs about a fifth as much per photo.
 FISH_MODEL = "claude-opus-5-5"
