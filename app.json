@@ -49,7 +49,7 @@
           }
         ]
       },
-      "buildNumber": "15",
+      "buildNumber": "16",
       "usesAppleSignIn": true
     },
     "android": {
@@ -76,7 +76,7 @@
           "apiKey": "AIzaSyCdSB7ilKIzOmnuYzS-DnvQR2YNuH6LqzA"
         }
       },
-      "versionCode": 15
+      "versionCode": 16
     },
     "web": {
       "output": "server",

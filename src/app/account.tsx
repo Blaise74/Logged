@@ -202,6 +202,8 @@ export default function AccountScreen() {
   );
 }
 
+const GOOGLE_RETURN = 'app.logged.divelog';
+
 /** Google sign-in needs a client id for this kind of phone. */
 function googleReady() {
   const ids = googleIds();
@@ -211,7 +213,9 @@ function googleReady() {
 /** Only rendered once Google client ids exist, because the Google hook needs them. */
 function GoogleButton({ onToken }: { onToken: (idToken: string) => void }) {
   const ids = googleIds();
-  const [request, response, prompt] = Google.useIdTokenAuthRequest(ids);
+  // Google's phone clients expect the app id as the return address. The oauthredirect route
+  // catches the link if the router sees it first.
+  const [request, response, prompt] = Google.useIdTokenAuthRequest({ ...ids, redirectUri: `${GOOGLE_RETURN}:/oauthredirect` });
   const handled = useRef<unknown>(null);
   useEffect(() => {
     if (!response || handled.current === response) return;
