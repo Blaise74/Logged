@@ -110,7 +110,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   if (path.startsWith('/v1/drop/') && req.method === 'GET') return dropTake(env, path.slice(9));
   if (path.startsWith('/v1/shops/') && req.method === 'GET') return shopInfo(env, path.slice(10));
   if (path === '/v1/revenuecat' && req.method === 'POST') return revenueCatWebhook(req, env);
-  if (path === '/v1/garmin/callback' && req.method === 'GET') return garminCallback(url, env);
+  if ((path === '/v1/garmin/callback' || path === '/garmin/callback') && req.method === 'GET') return garminCallback(url, env);
   if (path === '/v1/garmin/push' && req.method === 'POST') return garminPush(req, env, ctx);
   if (path.startsWith('/v1/admin/')) return admin(req, env, path.slice(10));
 
@@ -376,6 +376,8 @@ async function voiceToText(env: Env, { body }: Authed) {
 // Garmin Connect Developer Program (Activity API, OAuth 2.0 with PKCE).
 // Check the endpoints against Garmin's documentation once the program approves Logged.
 
+/** Must match the redirect URL registered in Garmin's developer portal exactly. */
+const GARMIN_CALLBACK = '/garmin/callback';
 const GARMIN_AUTH = 'https://connect.garmin.com/oauth2Confirm';
 const GARMIN_TOKEN = 'https://diauth.garmin.com/di-oauth2-service/oauth/token';
 const GARMIN_USER = 'https://apis.garmin.com/wellness-api/rest/user/id';
@@ -391,7 +393,7 @@ async function garminConnect(env: Env, { key }: Authed, url: URL) {
   const q = new URLSearchParams({
     client_id: env.GARMIN_CLIENT_ID!, response_type: 'code', state,
     code_challenge: pkce(verifier), code_challenge_method: 'S256',
-    redirect_uri: `${url.origin}/v1/garmin/callback`,
+    redirect_uri: `${url.origin}${GARMIN_CALLBACK}`,
   });
   return json({ url: `${GARMIN_AUTH}?${q}` });
 }
@@ -407,7 +409,7 @@ async function garminCallback(url: URL, env: Env) {
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
       grant_type: 'authorization_code', client_id: env.GARMIN_CLIENT_ID!, client_secret: env.GARMIN_CLIENT_SECRET!,
-      code, code_verifier: pending.verifier, redirect_uri: `${url.origin}/v1/garmin/callback`,
+      code, code_verifier: pending.verifier, redirect_uri: `${url.origin}${GARMIN_CALLBACK}`,
     }),
   });
   if (!tok.ok) return Response.redirect('logged://garmin?result=failed', 302);
@@ -433,12 +435,22 @@ async function garminToken(env: Env, link: { garmin_user: string; access_token: 
   return t.access_token;
 }
 
+/** True only for https URLs on Garmin's own hosts (pushed files come from apis.garmin.com). */
+function isGarminUrl(u: string): boolean {
+  try {
+    const url = new URL(u);
+    return url.protocol === 'https:' && (url.hostname === 'garmin.com' || url.hostname.endsWith('.garmin.com')) && !url.username && !url.password && (url.port === '' || url.port === '443');
+  } catch { return false; }
+}
+
 /** Garmin pushes new activity files here. We fetch each FIT file and hold it until the app picks it up. */
 async function garminPush(req: Request, env: Env, ctx: ExecutionContext) {
   const body = (await req.json()) as { activityFiles?: { userId: string; summaryId?: string; fileType?: string; activityName?: string; callbackURL: string }[] };
   const work = async () => {
     for (const f of body.activityFiles ?? []) {
       if ((f.fileType ?? 'FIT').toUpperCase() !== 'FIT') continue;
+      // This endpoint is open to anyone, so only ever send a user's Garmin token back to Garmin itself.
+      if (!isGarminUrl(f.callbackURL)) continue;
       const link = await env.DB.prepare('SELECT * FROM garmin_links WHERE garmin_user = ?').bind(f.userId)
         .first<{ garmin_user: string; owner: string; access_token: string; refresh_token: string | null; expires: number | null }>();
       if (!link) continue;
