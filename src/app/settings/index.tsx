@@ -56,6 +56,7 @@ export default function SettingsScreen() {
       <NavCard href="/pro" title="Logged Pro" sub="Forecasts, backup and sync, Garmin sync and more" />
       <NavCard href="/account" title="Your account" sub={account ? `Signed in as ${account.label}` : 'Sign in with Apple, Google or email to move to a new phone'} />
       <NavCard href="/cloud" title="Backup and sync" sub="Your logbook on all your phones, and Garmin" />
+      <NavCard href="/export" title="Logbook PDF" sub="Save, share or print your logbook" />
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ flex: 1, gap: 2 }}>

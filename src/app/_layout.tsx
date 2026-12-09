@@ -77,6 +77,7 @@ function AppStack() {
             <Stack.Screen name="cloud" options={{ title: '' }} />
             <Stack.Screen name="account" options={{ title: '' }} />
             <Stack.Screen name="link" options={{ title: '' }} />
+            <Stack.Screen name="export" options={{ title: '' }} />
             <Stack.Screen name="oauthredirect" options={{ headerShown: false, animation: 'none' }} />
             <Stack.Screen name="me/stamps" options={{ title: '' }} />
             <Stack.Screen name="settings/shop" options={{ title: '' }} />
