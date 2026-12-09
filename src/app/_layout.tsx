@@ -14,6 +14,7 @@ import { ResetBoundary } from '@/lib/reset';
 import { ProProvider } from '@/lib/pro';
 import { WelcomeGate } from '@/components/welcome-gate';
 import { AutoSync } from '@/lib/cloud/auto-sync';
+import { AppLock } from '@/lib/app-lock';
 
 const navTheme = () => {
   const base = currentTheme().dark ? DarkTheme : DefaultTheme;
@@ -74,6 +75,8 @@ function AppStack() {
             <Stack.Screen name="legal/[doc]" options={{ title: '' }} />
             <Stack.Screen name="pro" options={{ title: '' }} />
             <Stack.Screen name="cloud" options={{ title: '' }} />
+            <Stack.Screen name="account" options={{ title: '' }} />
+            <Stack.Screen name="link" options={{ title: '' }} />
             <Stack.Screen name="me/stamps" options={{ title: '' }} />
             <Stack.Screen name="settings/shop" options={{ title: '' }} />
             <Stack.Screen name="me/buddies" options={{ title: '' }} />
@@ -114,6 +117,7 @@ export default function RootLayout() {
                 <AppStack />
                 <AutoSync />
                 <WelcomeGate />
+                <AppLock />
                 <NightFilter />
               </View>
               </ThemedRoot>

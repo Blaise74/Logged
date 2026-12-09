@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, randomBytes } from '@noble/hashes/utils.js';
+import { accountCleanup, accountDelete, accountFeatures, accountOpen, accountSave, emailStart, linkPut, linkTake, type AccountEnv } from './accounts';
 import { authenticate, isKey, type Authed } from './auth';
 
 /**
@@ -10,7 +11,7 @@ import { authenticate, isKey, type Authed } from './auth';
  *   and Huawei subscription checks.
  * Each feature is switched on in wrangler.toml once its sign-up is done.
  */
-export interface Env {
+export interface Env extends AccountEnv {
   DB: D1Database;
   AI: Ai;
   FEATURE_BACKUP: string; FEATURE_BUDDY: string; FEATURE_FISH: string; FEATURE_VOICE: string;
@@ -28,10 +29,11 @@ export interface Env {
   HUAWEI_CLIENT_SECRET?: string;
 }
 
-type Feature = 'backup' | 'buddy' | 'fish' | 'voice' | 'garmin' | 'stamps' | 'huawei';
+type Feature = 'backup' | 'buddy' | 'fish' | 'voice' | 'garmin' | 'stamps' | 'huawei' | 'account' | 'google' | 'email';
 
 export function features(env: Env): Record<Feature, boolean> {
   return {
+    ...accountFeatures(env),
     backup: env.FEATURE_BACKUP === '1',
     buddy: env.FEATURE_BUDDY === '1',
     fish: env.FEATURE_FISH === '1' && !!env.ANTHROPIC_API_KEY,
@@ -83,6 +85,7 @@ export default {
       env.DB.prepare('DELETE FROM seen_sigs WHERE at < ?').bind(now - 15 * 60_000),
       env.DB.prepare('DELETE FROM garmin_pending WHERE created < ?').bind(now - 3_600_000),
       env.DB.prepare('DELETE FROM buddy_inbox WHERE created < ?').bind(now - 60 * 86_400_000),
+      ...accountCleanup(env, now),
     ]);
     const drops = await env.DB.prepare('SELECT id FROM drops WHERE created < ?').bind(now - 3_600_000).all<{ id: string }>();
     for (const d of drops.results) {
@@ -113,6 +116,10 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   if ((path === '/v1/garmin/callback' || path === '/garmin/callback') && req.method === 'GET') return garminCallback(url, env);
   if (path === '/v1/garmin/push' && req.method === 'POST') return garminPush(req, env, ctx);
   if (path.startsWith('/v1/admin/')) return admin(req, env, path.slice(10));
+  // Accounts: signing in proves who you are; nothing here can read a backup.
+  if (path === '/v1/account/email' && req.method === 'POST') return emailStart(req, env);
+  if (path === '/v1/account/open' && req.method === 'POST') return accountOpen(req, env);
+  if (path.startsWith('/v1/link/') && req.method === 'GET') return linkTake(env, path.slice(9));
 
   // Everything else is signed by the diver's phone.
   const auth = await authenticate(req, Date.now(), async (sig) => {
@@ -128,6 +135,9 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   if (path === '/v1/buddy/inbox' && req.method === 'GET') return on.buddy ? buddyInbox(env, auth) : fail(404, 'off');
   if (path === '/v1/buddy/ack' && req.method === 'POST') return on.buddy ? buddyAck(env, auth) : fail(404, 'off');
   if (path === '/v1/forget' && req.method === 'POST') return forget(env, auth);
+  if (path === '/v1/account/save' && req.method === 'POST') return accountSave(env, auth);
+  if (path === '/v1/account/delete' && req.method === 'POST') return accountDelete(env, auth);
+  if (path === '/v1/link' && req.method === 'POST') return linkPut(env, auth);
   if (path === '/v1/huawei/verify' && req.method === 'POST') return on.huawei ? huaweiVerify(env, auth) : fail(404, 'off');
 
   // Pro only from here.
@@ -280,6 +290,7 @@ async function forget(env: Env, auth: Authed) {
     env.DB.prepare('DELETE FROM records WHERE owner = ?').bind(auth.key),
     env.DB.prepare('DELETE FROM buddy_inbox WHERE recipient = ? OR sender = ?').bind(auth.key, auth.key),
     env.DB.prepare('DELETE FROM pro_cache WHERE owner = ?').bind(auth.key),
+    env.DB.prepare('DELETE FROM accounts WHERE key = ?').bind(auth.key),
   ]);
   return json({ ok: true });
 }

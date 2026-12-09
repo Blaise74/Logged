@@ -120,7 +120,7 @@ export default function CloudScreen() {
 
           <Card style={{ gap: 10 }}>
             <H2>Your recovery code</H2>
-            <Muted>Write this down and keep it somewhere safe. It’s the only way to restore your backup on a new phone. Nobody else, including Logged, can read your backup without it.</Muted>
+            <Muted>Write this down and keep it somewhere safe. It restores your backup on a new phone even if you can’t sign in or forget your backup password. Nobody else, including Logged, can read your backup without it.</Muted>
             {code ? (
               <Text selectable style={{ color: C.text, fontSize: 17, fontFamily: 'Menlo', lineHeight: 26 }}>{code}</Text>
             ) : (
@@ -140,7 +140,9 @@ export default function CloudScreen() {
               </>
             ) : (
               <>
-                <Muted>Type the recovery code from your old phone to bring your logbook back.</Muted>
+                <Muted>Sign in, or scan a code from your old phone, to bring your logbook across. You can also type the recovery code from your old phone.</Muted>
+                <Button title="Sign in" onPress={() => router.push('/account')} />
+                <Button title="Link with my old phone" kind="ghost" onPress={() => router.push('/link')} />
                 <Button title="Restore with a recovery code" kind="ghost" onPress={() => setRestoring(true)} />
               </>
             )}

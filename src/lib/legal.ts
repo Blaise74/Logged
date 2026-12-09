@@ -4,7 +4,7 @@
  */
 export const OWNER = 'The Fall Guy Creative (Pty) Ltd';
 export const APP = 'Logged';
-export const UPDATED = '8 December 2026';
+export const UPDATED = '9 December 2026';
 /** Filled in once the owner confirms a contact address. */
 export const CONTACT = 'privacy@thefallguy.co.za'; // placeholder: confirm with the owner before store submission
 const contact = CONTACT ? `email ${CONTACT}` : 'use the support link on Logged’s App Store or Google Play page';
@@ -26,7 +26,7 @@ const PRIVACY = `Last updated ${UPDATED}
 ${APP} is a dive logbook made by ${OWNER} ("we", "us"). This policy explains what the app does with your information. We wrote it to meet South Africa’s Protection of Personal Information Act (POPIA) and the EU and UK General Data Protection Regulation (GDPR).
 
 ## The short version
-Your logbook lives on your phone. ${APP} has no account, no sign-in, no advertising and no analytics. Unless you use a Logged Pro online feature, we don’t receive your dives, photos or recordings, and we never sell or share them.
+Your logbook lives on your phone. ${APP} has no advertising and no analytics, and you don’t need an account. Signing in is optional. Unless you use an online feature, we don’t receive your dives, photos or recordings, and we never sell or share them.
 
 ## What stays on your phone
 Everything you put into ${APP}: dives and their depth profiles, dive sites and their GPS positions, buddies, notes, species, gear, photos you add and voice notes you record. It is stored in the app’s private storage on your device. Your phone’s own backup (iCloud or Google) may include it, under Apple’s or Google’s terms.
@@ -41,15 +41,17 @@ Some features fetch information from other services. They see your phone’s int
 These services don’t receive your name, your dives or anything else from your logbook.
 
 ## Logged Pro online features
-These only run if you have Logged Pro and use them. They go to Logged’s own server, run on Cloudflare (cloudflare.com). Your phone proves who it is with its signing key, so there’s still no account, email or password.
+These only run if you have Logged Pro and use them. They go to Logged’s own server, run on Cloudflare (cloudflare.com). Your phone proves who it is with its signing key.
 - **Backup and sync**: your dives, gear and settings are encrypted on your phone before they’re sent, with a key made from your recovery code. We store them but can’t read them. Photos and voice notes aren’t backed up.
+- **Signing in (optional)**: if you sign in with Apple, Google or an emailed code, we keep an ID from Apple or Google (or your email address), the email address they share with us, and your phone’s key locked with your backup password on your phone. We never see the password, so we can’t open it. With email sign-in, the code is sent through Cloudflare’s email service. Delete your account in Settings › Your account.
+- **Linking a phone**: when your old phone scans your new phone’s code, its key is sent through our server encrypted so only the new phone can open it, and deleted within 10 minutes.
 - **Live buddy sync**: a dive you send to a buddy (the same details as a buddy code) waits on the server until their phone collects it, then is deleted. Unclaimed dives are deleted after 60 days.
 - **Fish ID**: the photo you pick is made smaller and sent to Anthropic (anthropic.com) to name the marine life in it. It isn’t stored by us, and Anthropic doesn’t use it to train its models.
 - **Voice notes to text**: the voice note you pick is sent to Cloudflare’s speech service to turn it into text. It isn’t stored.
 - **Garmin sync**: if you link your Garmin account, Garmin sends us your new activity files. We keep them only until your phone collects them, and delete them within 7 days. Unlinking removes the link and any files waiting.
 - **Dive shop stamps**: when you scan a stamp, we’re asked whether that dive centre is verified. Your stamps stay on your phone.
 - **Subscriptions**: Apple, Google or Huawei handle payment. We use RevenueCat (revenuecat.com) to check your subscription; it sees an anonymous ID made by your phone and your purchase history, not your name or card.
-To delete what’s on the server, turn off backup, unlink Garmin, and contact us; we delete it within 30 days.
+To delete what’s on the server, use Settings › Delete all my data, or delete your account, unlink Garmin and contact us; we delete it within 30 days.
 
 ## Camera, photos and microphone
 ${APP} uses the camera, your photo library or the microphone only when you tap a button to take a picture, scan a buddy’s code, add photos, pick a background or record a voice note. Copies are kept inside the app. Nothing is uploaded unless you use Fish ID or Voice notes to text on that photo or recording.
@@ -67,10 +69,10 @@ When you import a file from a dive computer or another logbook, it is read on yo
 Under POPIA and the GDPR you may ask what personal information we hold about you, and ask us to correct or delete it. Because we don’t hold your logbook, you control it directly: edit or delete dives in the app, use Settings › Delete all my data, or delete the app to remove everything. If you contact us, we use your message only to reply. You may also complain to South Africa’s Information Regulator (inforegulator.org.za) or your local data protection authority.
 
 ## What we don’t do
-${APP} has no account, no advertising, no analytics or crash reporting, and no tracking across other apps or websites. We don’t sell personal information or share it beyond the services named above, and nothing is used to profile you.
+${APP} has no advertising, no analytics or crash reporting, and no tracking across other apps or websites. We don’t sell personal information or share it beyond the services named above, and nothing is used to profile you.
 
 ## Security
-Your logbook is protected by your phone’s own security: its passcode and storage encryption. Requests to the online services above use encrypted HTTPS connections.
+Your logbook is protected by your phone’s own security: its passcode and storage encryption. You can also lock ${APP} with Face ID, Touch ID or your fingerprint in Settings; that check happens on your phone and nothing about it is sent to us. Requests to the online services above use encrypted HTTPS connections.
 
 ## Children
 ${APP} is not aimed at children under 13 and we don’t knowingly collect their information.

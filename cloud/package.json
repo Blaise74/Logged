@@ -7,7 +7,8 @@
     "deploy": "wrangler deploy",
     "db:init": "wrangler d1 execute logged --remote --file=schema.sql",
     "typecheck": "tsc --noEmit",
-    "test": "tsx test/e2e.mts"
+    "test": "tsx --test test/accounts.test.mts",
+    "test:e2e": "tsx test/e2e.mts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",

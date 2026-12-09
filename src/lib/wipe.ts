@@ -13,7 +13,7 @@ import { stopSurfaceTimer } from './widgets';
  */
 export async function wipeEverything(db: SQLiteDatabase) {
   // Logged Pro: delete the backup, buddy dives and Garmin link on the server too, while this phone's key still exists.
-  if (cloudConfigured() && (await getKv<string | null>(db, 'cloudLastSync', null))) {
+  if (cloudConfigured() && ((await getKv<string | null>(db, 'cloudLastSync', null)) || (await getKv<unknown>(db, 'account', null)))) {
     try { await cloudFetch(db, 'POST', '/v1/forget'); } catch { /* Offline: covered by asking us in the privacy policy. */ }
   }
   await db.execAsync('DELETE FROM dives; DELETE FROM kv; DELETE FROM gear; DELETE FROM kits; DELETE FROM packs;');

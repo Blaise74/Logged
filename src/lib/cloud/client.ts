@@ -43,7 +43,7 @@ let statusCache: { at: number; features: Record<CloudFeature, boolean> } | null 
 
 /** Which cloud features the server has switched on. All off when there's no server yet. */
 export async function cloudFeatures(): Promise<Record<CloudFeature, boolean>> {
-  const none = { backup: false, buddy: false, fish: false, voice: false, garmin: false, stamps: false, huawei: false };
+  const none = { backup: false, buddy: false, fish: false, voice: false, garmin: false, stamps: false, huawei: false, account: false, google: false, email: false };
   const base = cloudUrl();
   if (!base) return none;
   if (statusCache && Date.now() - statusCache.at < 10 * 60_000) return statusCache.features;

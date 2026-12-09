@@ -49,7 +49,8 @@
           }
         ]
       },
-      "buildNumber": "13"
+      "buildNumber": "14",
+      "usesAppleSignIn": true
     },
     "android": {
       "adaptiveIcon": {
@@ -74,7 +75,8 @@
         "googleMaps": {
           "apiKey": "AIzaSyCdSB7ilKIzOmnuYzS-DnvQR2YNuH6LqzA"
         }
-      }
+      },
+      "versionCode": 14
     },
     "web": {
       "output": "server",
@@ -137,7 +139,14 @@
           ]
         }
       ],
-      "@bacons/apple-targets"
+      "@bacons/apple-targets",
+      "expo-apple-authentication",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Logged uses Face ID to unlock your logbook when you turn on the app lock."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
@@ -147,6 +156,11 @@
       "testerUnlock": true,
       "cloud": {
         "url": "https://logged-cloud.blaise-646.workers.dev"
+      },
+      "google": {
+        "iosClientId": "",
+        "androidClientId": "",
+        "webClientId": ""
       }
     }
   }

@@ -92,3 +92,42 @@ CREATE TABLE IF NOT EXISTS blobs (
   data BLOB NOT NULL,
   created INTEGER NOT NULL
 );
+
+-- Accounts (sign in with Apple, Google or an emailed code). The vault is this
+-- diver's phone key locked with their backup password on the phone; the server
+-- can't open it. `key` is the public half, so a phone can tell if it's already linked.
+CREATE TABLE IF NOT EXISTS accounts (
+  account TEXT PRIMARY KEY,
+  label TEXT,
+  key TEXT NOT NULL,
+  vault TEXT NOT NULL,
+  created INTEGER NOT NULL,
+  updated INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS accounts_key ON accounts (key);
+
+-- One-time codes for email sign-in, stored hashed.
+CREATE TABLE IF NOT EXISTS email_codes (
+  email TEXT PRIMARY KEY,
+  hash TEXT NOT NULL,
+  tries INTEGER NOT NULL DEFAULT 0,
+  sent INTEGER NOT NULL DEFAULT 1,
+  created INTEGER NOT NULL
+);
+
+-- Short-lived proof that a phone just signed in to an account (15 minutes).
+CREATE TABLE IF NOT EXISTS account_tickets (
+  hash TEXT PRIMARY KEY,
+  account TEXT NOT NULL,
+  label TEXT,
+  created INTEGER NOT NULL
+);
+
+-- "Link a phone": the old phone leaves its key here, encrypted to the new
+-- phone's one-time QR key, for up to 10 minutes.
+CREATE TABLE IF NOT EXISTS link_drops (
+  id TEXT PRIMARY KEY,
+  sender TEXT NOT NULL,
+  box TEXT NOT NULL,
+  created INTEGER NOT NULL
+);

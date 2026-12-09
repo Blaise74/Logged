@@ -12,7 +12,7 @@ import { AGREEMENT_VERSION, DOCS, TITLES, type LegalDoc } from '@/lib/legal';
 const POINTS: [string, string][] = [
   ['Not a dive computer', 'Logged is a logbook. Never use it underwater or to plan decompression. Your dive computer and your training have the final say.'],
   ['Estimates can be wrong', 'No-stop times, no-fly times, gas and forecasts are rough guides only.'],
-  ['Your log stays with you', 'No account, no ads, no tracking. Your dives live on this phone and only leave it when you share them.'],
+  ['Your log stays with you', 'No ads, no tracking, and no account needed. Your dives live on this phone and only leave it when you share them or back them up.'],
 ];
 
 /**

@@ -25,6 +25,13 @@ FEATURE_VOICE = "1"
 FEATURE_GARMIN = "1"
 FEATURE_STAMPS = "1"
 FEATURE_HUAWEI = "0"
+# Sign in (Apple, Google, emailed code) to link phones. Google needs GOOGLE_CLIENT_IDS;
+# Email needs a [[send_email]] binding named EMAIL plus EMAIL_FROM on a domain onboarded to
+# Cloudflare Email Service (see SETUP.md). Without them, email sign-in stays off.
+FEATURE_ACCOUNT = "1"
+APPLE_AUDIENCES = "app.logged.divelog"
+GOOGLE_CLIENT_IDS = ""
+EMAIL_FROM = ""
 # Model for fish ID. Opus is the most accurate; Haiku costs about a fifth as much per photo.
 FISH_MODEL = "claude-opus-5-5"
 # Huawei's subscription server for your app's region (see SETUP.md).

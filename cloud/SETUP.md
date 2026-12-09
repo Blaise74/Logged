@@ -24,7 +24,7 @@ The script logs you in through the browser, makes the database and storage, puts
 To check it end to end afterwards (it makes two test IDs and deletes their backup at the end):
 
 ```bash
-cd ~/Documents/Logged/cloud && LOGGED_CLOUD=$(node -p 'require("../app.json").expo.extra.cloud.url') ADMIN_TOKEN=$(cat .admin-token) npm test
+cd ~/Documents/Logged/cloud && LOGGED_CLOUD=$(node -p 'require("../app.json").expo.extra.cloud.url') ADMIN_TOKEN=$(cat .admin-token) npm run test:e2e
 ```
 
 ## Giving someone Pro for life
@@ -95,6 +95,31 @@ cd ~/Documents/Logged/cloud && npx wrangler secret put HUAWEI_CLIENT_ID && npx w
 ```
 
 4. Set `FEATURE_HUAWEI = "1"` (and `HUAWEI_SUBSCR_URL` for your app's data region) and `npx wrangler deploy`.
+
+## 6. Signing in (Apple, Google, email)
+
+Signing in only proves who someone is. The account keeps their phone key locked with their backup password on the phone, so Logged cloud still can't read anyone's backup. It's switched on with `FEATURE_ACCOUNT = "1"` in `wrangler.toml`, and the new tables come from `schema.sql`:
+
+```bash
+cd ~/Developer/Logged/cloud && npx wrangler d1 execute logged --remote --file=schema.sql && npx wrangler deploy
+```
+
+**Apple** (iPhone): nothing else to do. The build turns on Sign in with Apple for `app.logged.divelog`. If Xcode complains, tick **Sign In with Apple** under developer.apple.com › Identifiers › app.logged.divelog.
+
+**Google** (iPhone and Android, also works on Huawei through the browser):
+1. console.cloud.google.com › new project "Logged" › Google Auth Platform › set up the consent screen (External, app name Logged).
+2. Clients › Create client three times: **iOS** (bundle ID `app.logged.divelog`), **Android** (package `app.logged.divelog` plus the SHA-1 of each signing key: the test key from `cd android && ./gradlew signingReport`, and later Play's app signing key), and **Web application**.
+3. Put the three client IDs in `app.json` under `expo.extra.google` (`iosClientId`, `androidClientId`, `webClientId`). Add the reversed iOS client ID (`com.googleusercontent.apps.…`) and `app.logged.divelog` to `expo.scheme`, so `"scheme": ["logged", "app.logged.divelog", "com.googleusercontent.apps.…"]`.
+4. Put all three IDs, comma-separated, in `GOOGLE_CLIENT_IDS` in `wrangler.toml` and deploy. The Google button shows once both are in.
+
+**Email codes**: needs a domain you own on Cloudflare Email Service.
+1. Cloudflare dashboard › Email › Email Service › onboard a sending domain (e.g. thefallguy.co.za) and add the DNS records it shows.
+2. In `wrangler.toml` add
+   ```toml
+   [[send_email]]
+   name = "EMAIL"
+   ```
+   and set `EMAIL_FROM = "logged@thefallguy.co.za"`. Deploy. The email button shows once the binding and address are there.
 
 ## Tester Pro (TestFlight only)
 

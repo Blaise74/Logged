@@ -1,8 +1,10 @@
 import Constants from 'expo-constants';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, Switch, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { getAppLock, lockName, setAppLock } from '@/lib/app-lock';
+import { getAccount, type AccountInfo } from '@/lib/cloud/account';
 import { TESTER_ALLOWED, usePro } from '@/lib/pro';
 import { C } from '@/constants/palette';
 import { NavCard } from '@/components/nav-card';
@@ -34,7 +36,11 @@ export default function SettingsScreen() {
       else Alert.alert('Tester Pro is on', 'Every Pro screen is unlocked on this phone.', [{ text: 'OK' }, { text: 'See Pro', onPress: () => router.push('/pro') }]);
     });
   };
+  const [account, setAccount] = useState<AccountInfo | null>(null);
+  const [locked, setLocked] = useState(false);
+  const [lockLabel, setLockLabel] = useState('Face ID');
   useEffect(() => { getKv<string>(db, 'diverName', '').then(setName); }, [db]);
+  useFocusEffect(useCallback(() => { getAccount(db).then(setAccount); getAppLock(db).then(setLocked); lockName().then(setLockLabel); }, [db]));
   const deleteAll = () => Alert.alert(
     'Delete all your data?',
     'This deletes every dive, dive site, buddy, photo, voice note, gear item and setting from Logged on this phone, and your Logged Pro backup if you have one. It can’t be undone. Export or share anything you want to keep first.',
@@ -48,7 +54,20 @@ export default function SettingsScreen() {
     <ScrollView style={{ flex: 1, backgroundColor: 'transparent' }} contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 48 }}>
       <Text style={ui.h1} accessibilityRole="header">Settings</Text>
       <NavCard href="/pro" title="Logged Pro" sub="Forecasts, backup and sync, Garmin sync and more" />
+      <NavCard href="/account" title="Your account" sub={account ? `Signed in as ${account.label}` : 'Sign in with Apple, Google or email to move to a new phone'} />
       <NavCard href="/cloud" title="Backup and sync" sub="Your logbook on all your phones, and Garmin" />
+      <Card>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <H2>Lock with {lockLabel}</H2>
+            <Muted>Asks for {lockLabel} when you open Logged, and after 30 seconds away.</Muted>
+          </View>
+          <Switch value={locked} accessibilityLabel={`Lock with ${lockLabel}`} trackColor={{ true: C.cyan }} onValueChange={async (v) => {
+            const problem = await setAppLock(db, v);
+            if (problem === null) setLocked(v); else if (problem) Alert.alert('Couldn’t turn on the lock', problem);
+          }} />
+        </View>
+      </Card>
       <NavCard href="/settings/appearance" title="Appearance" sub={themeId === 'deep' ? `Deep theme${current ? ` · ${current}` : ''}` : `${THEMES.find((t) => t.id === themeId)?.name} theme · change the look`} />
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -69,7 +88,7 @@ export default function SettingsScreen() {
       </Card>
       <Card>
         <H2>Your data</H2>
-        <Muted>Logged has no account. Unless you use Logged Pro’s backup, your data is only here on this phone, and deleting the app removes it.</Muted>
+        <Muted>Unless you use Logged Pro’s backup, your data is only here on this phone, and deleting the app removes it. Signing in is optional and only helps a new phone get your backup.</Muted>
         <Button title="Delete all my data" kind="ghost" onPress={deleteAll} />
       </Card>
       <H2>About and legal</H2>
