@@ -45,3 +45,6 @@ example
 # Generated native projects (expo prebuild)
 /android
 /ios
+
+# Google Maps Android key (see app.config.js)
+.maps-key

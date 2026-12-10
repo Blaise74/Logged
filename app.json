@@ -49,7 +49,7 @@
           }
         ]
       },
-      "buildNumber": "17",
+      "buildNumber": "18",
       "usesAppleSignIn": true
     },
     "android": {
@@ -73,10 +73,10 @@
       ],
       "config": {
         "googleMaps": {
-          "apiKey": "AIzaSyCdSB7ilKIzOmnuYzS-DnvQR2YNuH6LqzA"
+          "apiKey": ""
         }
       },
-      "versionCode": 17
+      "versionCode": 18
     },
     "web": {
       "output": "server",

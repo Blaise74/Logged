@@ -106,6 +106,10 @@ export default function ReplayScreen() {
   const idx = sampleIndexAt(d.samples, t);
   const done = path.filter((p) => p.t <= t);
   const sNow = d.samples[idx];
+  // Heart rate only when the watch recorded it: the last beat reading at or before this moment.
+  let heart: number | undefined;
+  for (let i = idx; i >= 0 && heart === undefined; i--) if (d.samples[i].heartRate) heart = d.samples[i].heartRate;
+  const hasHeart = d.samples.some((s) => !!s.heartRate);
   const diver = P(now.x, now.y, now.z);
   const top = P(now.x, now.y, 0);
   const shadow = P(now.x, now.y, floor);
@@ -176,6 +180,7 @@ export default function ReplayScreen() {
         <Tile label="Depth" value={`${now.z.toFixed(1)} m`} />
         <Tile label="Temp" value={sNow?.temp !== undefined ? `${sNow.temp.toFixed(0)}°` : '–'} />
         <Tile label="No-stop" value={sNow?.ndl !== undefined ? `${Math.round(sNow.ndl / 60)} min` : '–'} />
+        {hasHeart ? <Tile label="Heart" value={heart ? `♥ ${Math.round(heart)}` : '–'} /> : null}
       </View>
 
       <Muted>Depth and time come from your dive computer. Computers don&apos;t record where you swam, so the route across the reef is made up, and changes each time. Tap New route for another.</Muted>

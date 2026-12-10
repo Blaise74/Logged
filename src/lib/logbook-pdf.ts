@@ -26,6 +26,13 @@ export function profileSvg(d: Dive, w = 300, h = 90): string {
   return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none"><polyline points="0,0 ${pts} ${w},0" fill="#d9f3f6" stroke="#0a7f8c" stroke-width="1.5"/></svg>`;
 }
 
+/** Average and highest heart rate, only when the watch recorded it. */
+export function heartText(d: Dive): string {
+  const hr = (d.samples ?? []).map((x) => x.heartRate).filter((v): v is number => !!v && v > 0);
+  if (!hr.length) return '';
+  return `avg ${Math.round(hr.reduce((a, b) => a + b, 0) / hr.length)} · max ${Math.round(Math.max(...hr))} bpm`;
+}
+
 const row = (label: string, value: string) => (value ? `<tr><th>${esc(label)}</th><td>${esc(value)}</td></tr>` : '');
 
 function diveBlock({ dive: d, no }: { dive: Dive; no: number }): string {
@@ -44,6 +51,7 @@ function diveBlock({ dive: d, no }: { dive: Dive; no: number }): string {
     row('Bottom time', fmtDuration(d.durationSec)),
     row('Water', [temps, L.water].filter(Boolean).join(' · ')),
     row('Visibility', [L.visibilityM ? `${L.visibilityM} m` : '', L.visibility].filter(Boolean).join(' · ')),
+    row('Heart rate', heartText(d)),
     row('Entry', [L.entry, L.current ? `current ${L.current}` : ''].filter(Boolean).join(' · ')),
   ].join('');
   const right = [

@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { logbookHtml, numbered, profileSvg } from '../logbook-pdf';
+import { heartText, logbookHtml, numbered, profileSvg } from '../logbook-pdf';
 import type { Dive } from '../types';
 
 const dive = (id: string, start: string, extra: Partial<Dive> = {}): Dive => ({
@@ -29,4 +29,10 @@ test('logbook page escapes text and shows signatures and totals', () => {
 
 test('no profile without samples', () => {
   assert.equal(profileSvg(dive('a', '2026-01-01T10:00:00Z', { samples: [] })), '');
+});
+
+test('heart rate shows only when recorded', () => {
+  assert.equal(heartText(dive('a', '2026-01-01T10:00:00Z')), '');
+  const d = dive('b', '2026-01-01T10:00:00Z', { samples: [{ t: 0, depth: 0, heartRate: 80 }, { t: 60, depth: 5, heartRate: 100 }, { t: 120, depth: 0 }] });
+  assert.equal(heartText(d), 'avg 90 · max 100 bpm');
 });

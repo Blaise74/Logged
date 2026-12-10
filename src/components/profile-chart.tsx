@@ -8,6 +8,8 @@ import type { Sample } from '@/lib/types';
 const H = 220, PAD_T = 10, PAD_B = 8;
 /** Right-hand strip kept free of the profile, so depth labels never sit on the line. */
 const GUTTER = 50;
+/** Heart rate, from watches with a wrist or chest sensor. */
+export const HEART = '#E0457B';
 
 /** Depth profile with temperature, fast-ascent marks and a replay marker you can play or tap to move. */
 export function ProfileChart({ samples }: { samples: Sample[] }) {
@@ -22,14 +24,19 @@ export function ProfileChart({ samples }: { samples: Sample[] }) {
   const temps = samples.filter((s) => s.temp !== undefined);
   const tMin = Math.min(...temps.map((s) => s.temp as number)), tMax = Math.max(...temps.map((s) => s.temp as number));
   const TY = (c: number) => H - PAD_B - 6 - ((c - tMin) / Math.max(1, tMax - tMin)) * 50;
+  const beats = useMemo(() => samples.filter((s) => s.heartRate !== undefined && s.heartRate > 0), [samples]);
+  const hrMin = Math.min(...beats.map((s) => s.heartRate as number)), hrMax = Math.max(...beats.map((s) => s.heartRate as number));
+  // Heart rate runs along the top band, highest beat at the top.
+  const HY = (b: number) => PAD_T + 2 + (1 - (b - hrMin) / Math.max(1, hrMax - hrMin)) * 50;
 
-  const { line, area, tempLine, warn } = useMemo(() => {
-    if (!w || !samples.length) return { line: '', area: '', tempLine: '', warn: [] as string[] };
+  const { line, area, tempLine, hrLine, warn } = useMemo(() => {
+    if (!w || !samples.length) return { line: '', area: '', tempLine: '', hrLine: '', warn: [] as string[] };
     const line = samples.map((s, i) => `${i ? 'L' : 'M'}${X(s.t).toFixed(1)} ${Y(s.depth).toFixed(1)}`).join(' ');
     const tempLine = temps.map((s, i) => `${i ? 'L' : 'M'}${X(s.t).toFixed(1)} ${TY(s.temp as number).toFixed(1)}`).join(' ');
+    const hrLine = beats.map((s, i) => `${i ? 'L' : 'M'}${X(s.t).toFixed(1)} ${HY(s.heartRate as number).toFixed(1)}`).join(' ');
     const warn = fastAscents(samples).map((a) => samples.filter((s) => s.t >= a.fromT && s.t <= a.toT)
       .map((s, i) => `${i ? 'L' : 'M'}${X(s.t).toFixed(1)} ${Y(s.depth).toFixed(1)}`).join(' '));
-    return { line, area: `${line} L${w - GUTTER} ${PAD_T} L0 ${PAD_T} Z`, tempLine, warn };
+    return { line, area: `${line} L${w - GUTTER} ${PAD_T} L0 ${PAD_T} Z`, tempLine, hrLine, warn };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [w, samples]);
 
@@ -43,7 +50,9 @@ export function ProfileChart({ samples }: { samples: Sample[] }) {
     const f = b.t === a.t ? 0 : (t - a.t) / (b.t - a.t);
     const depth = a.depth + (b.depth - a.depth) * f;
     const rate = b.t === a.t ? 0 : ((a.depth - b.depth) / (b.t - a.t)) * 60;
-    return { depth, temp: a.temp, rate };
+    let heart: number | undefined;
+    for (const s of beats) { if (s.t > t) break; heart = s.heartRate; }
+    return { depth, temp: a.temp, rate, heart: heart ?? beats[0]?.heartRate };
   }, [t, samples]);
 
   // Whole-dive figures shown while the replay is idle.
@@ -56,7 +65,8 @@ export function ProfileChart({ samples }: { samples: Sample[] }) {
         maxAscent = Math.max(maxAscent, ((samples[i - 1].depth - samples[i].depth) / (samples[i].t - samples[i - 1].t)) * 60);
       }
     }
-    return { maxDepth, maxAscent, minTemp: temps.length ? tMin : undefined };
+    const avgHr = beats.length ? Math.round(beats.reduce((n, s) => n + (s.heartRate as number), 0) / beats.length) : undefined;
+    return { maxDepth, maxAscent, minTemp: temps.length ? tMin : undefined, avgHr, maxHr: beats.length ? hrMax : undefined };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [samples]);
 
@@ -84,6 +94,7 @@ export function ProfileChart({ samples }: { samples: Sample[] }) {
             <Read label="Water" value={at.temp !== undefined ? `${at.temp.toFixed(0)}°` : '—'} />
             <Read label="Rate" value={`${at.rate > 0 ? '↑' : at.rate < 0 ? '↓' : ''}${Math.abs(at.rate).toFixed(0)} m/min`}
               warn={at.rate > 10} />
+            {beats.length ? <Read label="Heart" value={at.heart !== undefined ? `${Math.round(at.heart)} bpm` : '—'} color={HEART} /> : null}
           </>
         ) : (
           <>
@@ -91,6 +102,7 @@ export function ProfileChart({ samples }: { samples: Sample[] }) {
             <Read label="Time" value={samples.length ? mmss(end) : '—'} />
             <Read label="Coldest" value={sum?.minTemp !== undefined ? `${sum.minTemp.toFixed(0)}°` : '—'} />
             <Read label="Max ascent" value={sum ? `${sum.maxAscent.toFixed(0)} m/min` : '—'} warn={!!sum && sum.maxAscent > 10} />
+            {sum?.avgHr !== undefined ? <Read label="Avg heart" value={`${sum.avgHr} bpm`} color={HEART} /> : null}
           </>
         )}
       </View>
@@ -109,6 +121,7 @@ export function ProfileChart({ samples }: { samples: Sample[] }) {
             <Rect x={0} y={Y(3)} width={w - GUTTER} height={Y(6) - Y(3)} fill={C.coral} opacity={0.08} />
             <Path d={area} fill={C.cyan} opacity={0.15} />
             {tempLine ? <Path d={tempLine} stroke={C.sand} strokeWidth={1.5} opacity={0.8} fill="none" /> : null}
+            {hrLine ? <Path d={hrLine} stroke={HEART} strokeWidth={1.5} opacity={0.75} fill="none" strokeLinejoin="round" /> : null}
             <Path d={line} stroke={C.cyan} strokeWidth={2.5} fill="none" strokeLinejoin="round" />
             {warn.map((d, i) => <Path key={i} d={d} stroke={C.coral} strokeWidth={4} fill="none" strokeLinecap="round" />)}
             {at && t !== null && (
@@ -126,18 +139,18 @@ export function ProfileChart({ samples }: { samples: Sample[] }) {
           <Text style={st.playText}>▶  Replay</Text>
         </Pressable>
         <Text style={st.legend}>
-          <Text style={{ color: C.cyan }}>━</Text> depth   <Text style={{ color: C.sand }}>━</Text> temp   <Text style={{ color: C.coral }}>━</Text> ascent over 10 m/min
+          <Text style={{ color: C.cyan }}>━</Text> depth   <Text style={{ color: C.sand }}>━</Text> temp   {beats.length ? <><Text style={{ color: HEART }}>━</Text> heart   </> : null}<Text style={{ color: C.coral }}>━</Text> ascent over 10 m/min
         </Text>
       </View>
     </View>
   );
 }
 
-function Read({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
+function Read({ label, value, warn, color }: { label: string; value: string; warn?: boolean; color?: string }) {
   return (
     <View style={{ flex: 1 }}>
       <Text style={st.readLabel}>{label}</Text>
-      <Text style={[st.readValue, warn && { color: C.coral }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{value}</Text>
+      <Text style={[st.readValue, color ? { color } : null, warn && { color: C.coral }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{value}</Text>
     </View>
   );
 }
