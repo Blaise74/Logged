@@ -18,9 +18,18 @@ export function numbered(dives: Dive[]): { dive: Dive; no: number }[] {
 }
 
 /** The dive profile as SVG: depth with grid and labels, plus water temperature and heart rate when recorded. */
+/** A square profile from max depth and time, for dives logged without a depth recording (same shape as the app shows). */
+export function simpleProfileSvg(d: Dive, w = 520, h = 140): string {
+  if (!(d.maxDepth > 0) || !(d.durationSec > 0)) return '';
+  const top = Math.round(h * 0.22), bot = h - 18, mid = w / 2;
+  const path = `${w * 0.03},${top} ${w * 0.2},${top} ${w * 0.33},${bot} ${w * 0.67},${bot} ${w * 0.8},${top} ${w * 0.97},${top}`;
+  const avg = d.avgDepth ? `<text x="${w * 0.03}" y="${top - 8}" font-size="9.5" fill="#4a6470">avg ${d.avgDepth} m</text>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="profile" viewBox="0 0 ${w} ${h}" width="100%" height="${h}"><polygon points="${path}" fill="#d9f3f6"/><polyline points="${path}" fill="none" stroke="#0a7f8c" stroke-width="2" stroke-linejoin="round"/>${avg}<text x="${w * 0.97}" y="${top - 8}" font-size="9.5" text-anchor="end" fill="#4a6470">no depth recording · square profile</text><text x="${(w * 0.33 - 6).toFixed(1)}" y="${bot}" font-size="11" text-anchor="end" fill="#0d2a33">${d.maxDepth} m</text><text x="${mid}" y="${bot - 10}" font-size="13" font-weight="700" text-anchor="middle" fill="#0d2a33">${Math.round(d.durationSec / 60)} min</text></svg>`;
+}
+
 export function profileSvg(d: Dive, w = 520, h = 140): string {
   const s = downsample(d.samples ?? [], 160);
-  if (s.length < 2) return '';
+  if (s.length < 2) return simpleProfileSvg(d, w, h);
   const L = 38, R = 8, T = 8, B = 18, cw = w - L - R, ch = h - T - B;
   const tMax = Math.max(1, s[s.length - 1].t);
   const dMax = Math.max(5, Math.ceil(Math.max(...s.map((x) => x.depth)) / 5) * 5);
@@ -44,7 +53,7 @@ export function profileSvg(d: Dive, w = 520, h = 140): string {
   const temp = line(s.map((x) => x.temp), '#c8963e');
   const heart = line(s.map((x) => x.heartRate), '#e0457b');
   const key = `<tspan fill="#0a7f8c">━ depth</tspan>${temp ? '<tspan fill="#c8963e">  ━ water temp</tspan>' : ''}${heart ? '<tspan fill="#e0457b">  ━ heart rate</tspan>' : ''}`;
-  return `<svg class="profile" viewBox="0 0 ${w} ${h}" width="100%" height="${h}">${grid}<polygon points="${L},${T} ${pts} ${w - R},${T}" fill="#d9f3f6"/><polyline points="${pts}" fill="none" stroke="#0a7f8c" stroke-width="1.6" stroke-linejoin="round"/>${temp}${heart}${ticks}<text x="${w - R}" y="${T + 10}" font-size="9.5" text-anchor="end">${key}</text></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="profile" viewBox="0 0 ${w} ${h}" width="100%" height="${h}">${grid}<polygon points="${L},${T} ${pts} ${w - R},${T}" fill="#d9f3f6"/><polyline points="${pts}" fill="none" stroke="#0a7f8c" stroke-width="1.6" stroke-linejoin="round"/>${temp}${heart}${ticks}<text x="${w - R}" y="${T + 10}" font-size="9.5" text-anchor="end">${key}</text></svg>`;
 }
 
 /** Average and highest heart rate, only when the watch recorded it. */

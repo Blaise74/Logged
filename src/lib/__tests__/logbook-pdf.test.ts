@@ -27,8 +27,12 @@ test('logbook page escapes text and shows signatures and totals', () => {
   assert.match(html, /<b>1<\/b>dives/);
 });
 
-test('no profile without samples', () => {
-  assert.equal(profileSvg(dive('a', '2026-01-01T10:00:00Z', { samples: [] })), '');
+test('square profile when the dive has no depth recording', () => {
+  const svg = profileSvg(dive('a', '2026-01-01T10:00:00Z', { samples: [] }));
+  assert.match(svg, /square profile/);
+  assert.match(svg, /18.4 m/);
+  assert.match(svg, /45 min/);
+  assert.equal(profileSvg(dive('b', '2026-01-01T10:00:00Z', { samples: [], maxDepth: 0 })), '');
 });
 
 test('heart rate shows only when recorded', () => {
