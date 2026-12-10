@@ -125,7 +125,7 @@
           }
         ]
       },
-      "buildNumber": "20",
+      "buildNumber": "21",
       "usesAppleSignIn": true
     },
     "android": {
@@ -152,7 +152,7 @@
           "apiKey": ""
         }
       },
-      "versionCode": 20
+      "versionCode": 21
     },
     "web": {
       "output": "server",
