@@ -5,6 +5,7 @@ import { ActivityIndicator, Alert, Text, View } from 'react-native';
 import { Button, Card, Chip, H2, Muted } from '@/components/ui';
 import { C } from '@/constants/palette';
 import { cloudProblem } from '@/lib/cloud/client';
+import { askAiConsent } from '@/lib/ai-consent';
 import { identifyFish, knownBuddies, receiveFromBuddies, sendToBuddy, transcribe, type FishGuess } from '@/lib/cloud/features';
 import { useCloudFeature } from '@/lib/cloud/use-cloud';
 import type { Dive } from '@/lib/types';
@@ -104,6 +105,7 @@ export function FishId({ photo, region, onAdd, have }: { photo: string; region?:
         ) : <Muted>No fish we can name in this one.</Muted>
       ) : (
         <Button title="What fish is this?" kind="ghost" onPress={async () => {
+          if (!(await askAiConsent(db, 'fish'))) return;
           setBusy(true);
           try { setGuesses(await identifyFish(db, photo, region)); } catch (e) { Alert.alert('Couldn’t check', cloudProblem(e)); }
           finally { setBusy(false); }
@@ -122,6 +124,7 @@ export function VoiceToText({ audio, onText }: { audio: string; onText: (text: s
   if (state === 'pro') return <ProNudge text="Turn this voice note into dive notes." />;
   return busy ? <ActivityIndicator color={C.cyan} /> : (
     <Button title="Turn into notes" kind="ghost" onPress={async () => {
+      if (!(await askAiConsent(db, 'voice'))) return;
       setBusy(true);
       try {
         const text = await transcribe(db, audio);

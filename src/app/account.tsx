@@ -129,7 +129,7 @@ export default function AccountScreen() {
           <NavCard href="/cloud" title="Backup and sync" sub="Back up now, and your recovery code" />
           <Button title="Sign out on this phone" kind="ghost" onPress={() => Alert.alert('Sign out?', 'Your logbook stays on this phone and in your backup.', [
             { text: 'Cancel', style: 'cancel' }, { text: 'Sign out', onPress: async () => { await signOut(db); setMe(null); } }])} />
-          <Button title="Delete my account" kind="ghost" onPress={() => Alert.alert('Delete your account?', 'You won’t be able to sign in to get your logbook on a new phone. Your logbook stays on this phone, and your recovery code still works.', [
+          <Button title="Delete my account" kind="ghost" onPress={() => Alert.alert('Delete your account?', 'This deletes your account and everything this phone keeps on Logged cloud: your backup, buddy messages and Garmin link. Your logbook stays on this phone.', [
             { text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => work(async () => { await deleteAccount(db); setMe(null); }) }])} />
         </>
       ) : null}
@@ -207,6 +207,8 @@ const GOOGLE_RETURN = 'app.logged.divelog';
 /** Google sign-in needs a client id for this kind of phone. */
 function googleReady() {
   const ids = googleIds();
+  // Hidden until Google approves the sign-in screen (extra.google.published in app.json).
+  if (!ids.published) return false;
   return Platform.OS === 'ios' ? !!ids.iosClientId : Platform.OS === 'android' ? !!ids.androidClientId : !!ids.webClientId;
 }
 

@@ -81,9 +81,9 @@ export async function restoreFromAccount(db: SQLiteDatabase, opened: Opened, pas
 /** Signs out on this phone only. The account and the backup stay. */
 export const signOut = (db: SQLiteDatabase) => setKv(db, 'account', null);
 
-/** Deletes the account (the locked key) from Logged cloud. The backup itself stays until "Delete all my data". */
+/** Deletes the account and everything this phone keeps on Logged cloud: backup, buddy messages, Garmin link. */
 export async function deleteAccount(db: SQLiteDatabase) {
-  await cloudJson(db, 'POST', '/v1/account/delete');
+  await cloudJson(db, 'POST', '/v1/forget');
   await setKv(db, 'account', null);
 }
 

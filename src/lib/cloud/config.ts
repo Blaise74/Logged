@@ -10,7 +10,7 @@ export const cloudConfigured = () => cloudUrl() !== '';
 export type CloudFeature = 'backup' | 'buddy' | 'fish' | 'voice' | 'garmin' | 'stamps' | 'huawei' | 'account' | 'google' | 'email';
 
 /** Google sign-in client ids (from Google Cloud). Empty until they're made; the Google button stays hidden. */
-export function googleIds(): { iosClientId?: string; androidClientId?: string; webClientId?: string } {
-  const extra = (Constants.expoConfig?.extra ?? {}) as { google?: { iosClientId?: string; androidClientId?: string; webClientId?: string } };
+export function googleIds(): { iosClientId?: string; androidClientId?: string; webClientId?: string; published?: boolean } {
+  const extra = (Constants.expoConfig?.extra ?? {}) as { google?: { iosClientId?: string; androidClientId?: string; webClientId?: string; published?: boolean } };
   return extra.google ?? {};
 }

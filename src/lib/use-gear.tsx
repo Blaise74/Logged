@@ -16,6 +16,8 @@ interface GearCtx {
   savePack: (p: PackList) => Promise<void>;
   removePack: (id: string) => Promise<void>;
   setLastKit: (id: string | null) => Promise<void>;
+  /** Reads everything again, after something outside the locker changed it. */
+  reload: () => Promise<void>;
 }
 
 const Ctx = createContext<GearCtx | null>(null);
@@ -41,6 +43,7 @@ export function GearProvider({ children }: { children: ReactNode }) {
   useEffect(() => { load(); }, [load]);
 
   const value: GearCtx = {
+    reload: load,
     items, kits, packs, lastKitId,
     saveItem: async (i) => { await saveDoc(db, 'gear', i); await load(); },
     removeItem: async (id) => {

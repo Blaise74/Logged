@@ -10,6 +10,10 @@ import { TotalsStrip } from '@/components/totals-strip';
 import { Button, Muted, s as ui } from '@/components/ui';
 import { C, themed } from '@/constants/palette';
 import { useDives } from '@/lib/use-dives';
+import { clearSampleData, loadSampleData } from '@/lib/sample-data';
+import { isSample } from '@/lib/sample-dives';
+import { useGear } from '@/lib/use-gear';
+import { useSQLiteContext } from 'expo-sqlite';
 import type { Dive } from '@/lib/types';
 
 const dateLabel = (d: Dive) => {
@@ -18,7 +22,12 @@ const dateLabel = (d: Dive) => {
 };
 
 export default function Logbook() {
-  const { dives, loading } = useDives();
+  const { dives, loading, reload } = useDives();
+  const db = useSQLiteContext();
+  const samples = dives.filter(isSample);
+  const gear = useGear();
+  const addSamples = async () => { await loadSampleData(db); await Promise.all([reload(), gear.reload()]); };
+  const clearSamples = async () => { await clearSampleData(db); await Promise.all([reload(), gear.reload()]); };
   const [q, setQ] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { width } = useWindowDimensions();
@@ -66,6 +75,12 @@ export default function Logbook() {
             <TextInput value={q} onChangeText={setQ} placeholder="Search sites, buddies, species"
               placeholderTextColor={C.muted} style={st.search} accessibilityLabel="Search dives" />
             <NoFlyBanner dives={dives} />
+            {samples.length ? (
+              <View style={st.sample}>
+                <Muted style={{ flex: 1 }}>{samples.length === dives.length ? 'These are sample dives, so you can look around.' : 'Your logbook still has the sample dives.'}</Muted>
+                <Button title="Remove samples" kind="ghost" onPress={clearSamples} />
+              </View>
+            ) : null}
           </View>
         }
         ListEmptyComponent={loading ? undefined : (
@@ -73,6 +88,8 @@ export default function Logbook() {
             <Text style={ui.h2}>No dives yet</Text>
             <Muted>Import a Garmin FIT file or a Shearwater, Suunto or Subsurface export, or add a dive by hand.</Muted>
             <Button title="Import from a watch" onPress={() => router.push('/import')} />
+            <Button title="Try sample dives" kind="ghost" onPress={addSamples} />
+            <Muted style={{ fontSize: 12 }}>Ten made-up dives with buddies, signatures, certification cards and a gear locker, so you can explore. Remove them with one tap.</Muted>
           </View>
         )}
         renderItem={({ item: d }) => {
@@ -101,6 +118,7 @@ export default function Logbook() {
 }
 
 const st = themed(() => StyleSheet.create({
+  sample: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.tint, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 4 },
   search: { backgroundColor: C.card, borderColor: C.line, borderWidth: 1, borderRadius: 12, height: 46, paddingHorizontal: 14, color: C.text, fontSize: 16 },
   preview: { backgroundColor: C.card, borderRadius: 16, padding: 12, marginHorizontal: 20, marginTop: 8, gap: 8, borderWidth: 1, borderColor: C.line },
   rowOn: { backgroundColor: C.card, borderRadius: 12 },

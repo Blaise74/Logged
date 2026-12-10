@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Logged privacy policy</title>
-<meta name="claude:search" content="The privacy policy for Logged, a dive logbook app for iPhone and Android. It explains that the logbook stays on the phone, which online services the app contacts, and the reader's rights under POPIA and the GDPR. A calm single-column legal page on a deep sea-blue header.">
+<meta name="description" content="The privacy policy for Logged, a dive logbook app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
@@ -41,7 +41,7 @@ footer{border-top:1px solid var(--line);padding:24px max(5vw,16px) 40px;color:va
   <div class="wrap">
     <p>Logged, the dive logbook</p>
     <h1>Privacy policy</h1>
-    <p class="dates">Last updated 8 December 2026</p>
+    <p class="dates">Last updated 10 December 2026</p>
   </div>
   <div class="fig" aria-hidden="true">
     <svg viewBox="0 0 1200 90" preserveAspectRatio="none">
@@ -52,57 +52,56 @@ footer{border-top:1px solid var(--line);padding:24px max(5vw,16px) 40px;color:va
 </header>
 <main class="wrap">
   <p>Logged is a dive logbook made by The Fall Guy Creative (Pty) Ltd ("we", "us"). This policy explains what the app does with your information. We wrote it to meet South Africa’s Protection of Personal Information Act (POPIA) and the EU and UK General Data Protection Regulation (GDPR).</p>
-
-  <section class="sum">
-    <h2>The short version</h2>
-    <p>Your logbook lives on your phone. Logged has no account, no sign-in, no advertising and no analytics. We don’t receive, sell or share your dives, photos or recordings.</p>
-  </section>
-
+  <h2>The short version</h2>
+  <p>Your logbook lives on your phone. Logged has no advertising and no analytics, and you don’t need an account. Signing in is optional. Unless you use an online feature, we don’t receive your dives, photos or recordings, and we never sell or share them.</p>
   <h2>What stays on your phone</h2>
   <p>Everything you put into Logged: dives and their depth profiles, dive sites and their GPS positions, buddies, notes, species, gear, photos you add and voice notes you record. It is stored in the app’s private storage on your device. Your phone’s own backup (iCloud or Google) may include it, under Apple’s or Google’s terms.</p>
   <p>On iPhone, a short summary (your dive count, hours, last dive site and no-fly time) is shown in the Home Screen widget and the Lock Screen timer, and is sent to the Logged app on your paired Apple Watch. It goes from phone to watch directly through Apple’s WatchConnectivity and is not sent to us.</p>
-
   <h2>When the app goes online</h2>
   <p>Some features fetch information from other services. They see your phone’s internet address and the request, as any website would:</p>
   <ul>
-    <li><strong>Conditions forecast</strong> (Plan tab): the position of the dive site you pick is sent to Open-Meteo (<a href="https://open-meteo.com">open-meteo.com</a>) to get the weather and sea forecast.</li>
-    <li><strong>Adding a dive site</strong>: when you search for a place, the words you type are sent to Photon (<a href="https://photon.komoot.io">photon.komoot.io</a>, run by Komoot) and, if that doesn't answer, to Open-Meteo's place search.</li>
-    <li><strong>Dive map</strong>: on iPhone and iPad the map comes from Apple Maps. On Android it loads map pictures from OpenFreeMap (<a href="https://openfreemap.org">openfreemap.org</a>) and the MapLibre map code from unpkg.com, for the area you look at.</li>
+  <li><strong>Conditions forecast</strong> (Plan tab): the position of the dive site you pick is sent to Open-Meteo (<a href="https://open-meteo.com">open-meteo.com</a>) to get the weather and sea forecast.</li>
+  <li><strong>Adding a dive site</strong>: when you search for a place, the words you type are sent to Photon (photon.komoot.io, run by Komoot) and, if that doesn't answer, to Open-Meteo's place search.</li>
+  <li><strong>Dive map</strong>: on iPhone and iPad the map comes from Apple Maps. On Android it loads map pictures from OpenFreeMap (<a href="https://openfreemap.org">openfreemap.org</a>) and the MapLibre map code from unpkg.com, for the area you look at.</li>
   </ul>
   <p>These services don’t receive your name, your dives or anything else from your logbook.</p>
-
+  <h2>Logged Pro online features</h2>
+  <p>These only run if you have Logged Pro and use them. They go to Logged’s own server, run on Cloudflare (<a href="https://cloudflare.com">cloudflare.com</a>). Your phone proves who it is with its signing key.</p>
+  <ul>
+  <li><strong>Backup and sync</strong>: your dives, gear and settings are encrypted on your phone before they’re sent, with a key made from your recovery code. We store them but can’t read them. Photos and voice notes aren’t backed up.</li>
+  <li><strong>Signing in (optional)</strong>: if you sign in with Apple, Google or an emailed code, we keep an ID from Apple or Google (or your email address), the email address they share with us, and your phone’s key locked with your backup password on your phone. We never see the password, so we can’t open it. With email sign-in, the code is sent through Cloudflare’s email service. Delete your account in Settings › Your account.</li>
+  <li><strong>Linking a phone</strong>: when your old phone scans your new phone’s code, its key is sent through our server encrypted so only the new phone can open it, and deleted within 10 minutes.</li>
+  <li><strong>Live buddy sync</strong>: a dive you send to a buddy (the same details as a buddy code) waits on the server until their phone collects it, then is deleted. Unclaimed dives are deleted after 60 days.</li>
+  <li><strong>Fish ID</strong>: the photo you pick is made smaller and sent to Anthropic (<a href="https://anthropic.com">anthropic.com</a>) to name the marine life in it. It isn’t stored by us, and Anthropic doesn’t use it to train its models.</li>
+  <li><strong>Voice notes to text</strong>: the voice note you pick is sent to Cloudflare’s speech service to turn it into text. It isn’t stored.</li>
+  <li><strong>Garmin sync</strong>: if you link your Garmin account, Garmin sends us your new activity files. We keep them only until your phone collects them, and delete them within 7 days. Unlinking removes the link and any files waiting.</li>
+  <li><strong>Dive shop stamps</strong>: when you scan a stamp, we’re asked whether that dive centre is verified. Your stamps stay on your phone.</li>
+  <li><strong>Subscriptions</strong>: Apple, Google or Huawei handle payment. We use RevenueCat (<a href="https://revenuecat.com">revenuecat.com</a>) to check your subscription; it sees an anonymous ID made by your phone and your purchase history, not your name or card.</li>
+  </ul>
+  <p>To delete what’s on the server, use Settings › Delete all my data, or delete your account, unlink Garmin and contact us; we delete it within 30 days.</p>
   <h2>Camera, photos and microphone</h2>
-  <p>Logged uses the camera, your photo library or the microphone only when you tap a button to take a picture, scan a buddy’s code, add photos, pick a background or record a voice note. Copies are kept inside the app. Nothing is uploaded.</p>
-
+  <p>Logged uses the camera, your photo library or the microphone only when you tap a button to take a picture, scan a buddy’s code, add photos, pick a background or record a voice note. Copies are kept inside the app. Nothing is uploaded unless you use Fish ID or Voice notes to text on that photo or recording.</p>
   <h2>Location</h2>
   <p>Logged doesn’t track or collect your location. Dive site positions come from your dive computer’s files or what you type in, and stay on your phone.</p>
-
   <h2>Buddy codes</h2>
   <p>When you sign a buddy’s dive, Logged makes a QR code with the dive details, the name you entered and a signature. The secret half of your signing key stays in your phone’s Keychain or Keystore. The code goes only to the buddy whose phone scans it, never through us.</p>
-
   <h2>Files you import and share</h2>
   <p>When you import a file from a dive computer or another logbook, it is read on your phone. When you export or share a dive, you choose where it goes; that app’s or person’s own privacy terms then apply.</p>
-
   <h2>Your rights</h2>
   <p>Under POPIA and the GDPR you may ask what personal information we hold about you, and ask us to correct or delete it. Because we don’t hold your logbook, you control it directly: edit or delete dives in the app, use Settings › Delete all my data, or delete the app to remove everything. If you contact us, we use your message only to reply. You may also complain to South Africa’s Information Regulator (<a href="https://inforegulator.org.za">inforegulator.org.za</a>) or your local data protection authority.</p>
-
   <h2>What we don’t do</h2>
-  <p>Logged has no account, no advertising, no analytics or crash reporting, and no tracking across other apps or websites. We don’t sell or share personal information, and nothing is used to profile you.</p>
-
+  <p>Logged has no advertising, no analytics or crash reporting, and no tracking across other apps or websites. We don’t sell personal information or share it beyond the services named above, and nothing is used to profile you.</p>
   <h2>Security</h2>
-  <p>Your logbook is protected by your phone’s own security: its passcode and storage encryption. Requests to the online services above use encrypted HTTPS connections.</p>
-
+  <p>Your logbook is protected by your phone’s own security: its passcode and storage encryption. You can also lock Logged with Face ID, Touch ID or your fingerprint in Settings; that check happens on your phone and nothing about it is sent to us. Requests to the online services above use encrypted HTTPS connections.</p>
   <h2>Children</h2>
   <p>Logged is not aimed at children under 13 and we don’t knowingly collect their information.</p>
-
   <h2>Changes</h2>
-  <p>If this policy changes, the new version will be in the app and on this page with a new date.</p>
-
+  <p>If this policy changes, the new version will be in the app with a new date.</p>
   <h2>Contact</h2>
-  <p>The Fall Guy Creative (Pty) Ltd, South Africa. To reach us, email <a href="mailto:privacy@thefallguy.co.za">privacy@thefallguy.co.za</a> (privacy@thefallguy.co.za).</p>
+  <p>The Fall Guy Creative (Pty) Ltd, South Africa. To reach us, email <a href="mailto:logged@thefallguy.co.za">logged@thefallguy.co.za</a>.</p>
 </main>
 <footer>
-  <div class="wrap">© 2026 The Fall Guy Creative (Pty) Ltd. Logged is a logbook, not a dive computer.</div>
+  <div class="wrap">© 2026 The Fall Guy Creative (Pty) Ltd. Logged is a logbook, not a dive computer. <a href="/support/">Support</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/disclaimer/">Safety disclaimer</a></div>
 </footer>
 </body>
 </html>

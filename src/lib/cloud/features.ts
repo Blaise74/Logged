@@ -1,6 +1,7 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { File } from 'expo-file-system';
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { getAiConsent } from '../ai-consent';
 import { decode, encode, findMatch, withSignature } from '../buddy-core';
 import { newId, saveDive } from '../db';
 import { identity } from '../identity';
@@ -17,6 +18,7 @@ export interface FishGuess { name: string; scientific: string; confidence: 'high
 
 /** Sends one photo (made smaller first) to be named. The photo isn't kept on the server. */
 export async function identifyFish(db: SQLiteDatabase, storedPhoto: string, region?: string): Promise<FishGuess[]> {
+  if (!(await getAiConsent(db, 'fish'))) throw new Error('Fish ID isn’t allowed yet');
   const ref = await ImageManipulator.manipulate(mediaUri(storedPhoto)).resize({ width: 1568 }).renderAsync();
   const small = await ref.saveAsync({ compress: 0.8, format: SaveFormat.JPEG, base64: true });
   const out = await cloudJson<{ species: FishGuess[] }>(db, 'POST', '/v1/fish', { image: small.base64, mediaType: 'image/jpeg', region });
@@ -26,6 +28,7 @@ export async function identifyFish(db: SQLiteDatabase, storedPhoto: string, regi
 // ---------- Voice notes to text ----------
 
 export async function transcribe(db: SQLiteDatabase, storedAudio: string): Promise<string> {
+  if (!(await getAiConsent(db, 'voice'))) throw new Error('Voice to text isn’t allowed yet');
   const audio = await new File(mediaUri(storedAudio)).base64();
   const out = await cloudJson<{ text: string }>(db, 'POST', '/v1/voice', { audio });
   return out.text;

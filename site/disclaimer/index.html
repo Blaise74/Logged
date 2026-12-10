@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logged safety disclaimer</title>
+<meta name="description" content="Logged is a logbook, not a dive computer or medical device: the safety disclaimer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: calm, plain, trustworthy; a legal page people can actually read.
+IDEA: a dive log page; a depth line runs under the title.
+PICTURE: a deep sea band with one profile line drawn across it.
+COLOUR and TYPE: deep sea #0a2540 band, sky #8fd3ff line, white page; Hanken Grotesk.
+LAYOUT: band header, then one reading column with a short summary box first.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1622);--ink:light-dark(#14202c,#e6eef5);--mut:light-dark(#506070,#9fb2c4);--line:light-dark(#dbe4ec,#203345);--box:light-dark(#eef6fc,#10273a);--sea:#0a2540;--sky:#8fd3ff;--acc:light-dark(#0b6fa8,#8fd3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hanken Grotesk",system-ui,-apple-system,sans-serif;overflow-x:clip}
+header{background:var(--sea);color:#fff;padding:clamp(36px,6vw,72px) max(5vw,16px) 0}
+.wrap{max-width:720px;margin:0 auto}
+header p{margin:0 0 6px;color:var(--sky);font-size:15px}
+h1{font-weight:300;font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+.dates{color:#c7dced;font-size:15px;margin:0}
+.fig{height:90px;margin-top:24px}
+.fig svg{width:100%;height:100%;display:block}
+main{padding:clamp(28px,4vw,56px) max(5vw,16px) 64px}
+h2{font-size:21px;font-weight:600;margin:40px 0 8px;line-height:1.25}
+p,li{max-width:68ch}
+ul{padding-left:1.2em}li{margin:6px 0}
+.sum{background:var(--box);border-radius:14px;padding:20px 22px;margin:0 0 8px}
+.sum h2{margin-top:0}
+a{color:var(--acc)}
+footer{border-top:1px solid var(--line);padding:24px max(5vw,16px) 40px;color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p>Logged, the dive logbook</p>
+    <h1>Safety disclaimer and E&amp;OE</h1>
+    <p class="dates">Last updated 10 December 2026</p>
+  </div>
+  <div class="fig" aria-hidden="true">
+    <svg viewBox="0 0 1200 90" preserveAspectRatio="none">
+      <path d="M0 8 L120 8 L190 62 L420 70 L520 52 L700 58 L800 30 L900 30 L960 8 L1200 8" fill="none" stroke="#8fd3ff" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+      <path d="M0 8 L120 8 L190 62 L420 70 L520 52 L700 58 L800 30 L900 30 L960 8 L1200 8 L1200 90 L0 90Z" fill="#8fd3ff" opacity=".12"/>
+    </svg>
+  </div>
+</header>
+<main class="wrap">
+  <h2>Not a dive computer</h2>
+  <p>Logged is a logbook. It is not a dive computer, a decompression planner or a safety device, and must never be used underwater or in place of one. Always dive with your own dive computer or tables, within your training and certification, and follow your dive computer, your instructor and the dive centre.</p>
+  <h2>Plan tab estimates</h2>
+  <p>No-stop times, surface intervals, gas use and weighting in the Plan tab are rough estimates from general models and rules of thumb, based on what you logged. They can be wrong. They are for interest and conversation, not for planning a real dive. Your dive computer has the final say underwater, and your training has the final say before you get in.</p>
+  <h2>Forecasts and maps</h2>
+  <p>Conditions come from third-party forecasts and can be wrong or out of date. Visibility and local currents are not forecast. Check with the dive centre or skipper and judge conditions yourself on the day.</p>
+  <h2>Flying after diving</h2>
+  <p>The no-fly guide follows widely published guidelines. It is not medical advice. If you have any symptoms after a dive, stop flying plans and get medical help.</p>
+  <h2>Emergencies</h2>
+  <p>In an emergency, call your local emergency number or the DAN emergency line first. Don’t rely on Logged for emergency information being complete or current.</p>
+  <h2>Gear service reminders</h2>
+  <p>Service intervals are reminders only. Follow your gear manufacturer’s manual and a qualified technician.</p>
+  <h2>E&amp;OE</h2>
+  <p>Errors and omissions excepted. We work to make Logged accurate, but data imported from dive computers and other logbooks, calculations, species names and gear details may contain mistakes.</p>
+  <h2>Your responsibility</h2>
+  <p>Diving carries real risks of injury and death. You dive at your own risk and are responsible for your own decisions. As far as the law allows, The Fall Guy Creative (Pty) Ltd accepts no responsibility for any loss, injury or death arising from using Logged or relying on anything it shows.</p>
+</main>
+<footer>
+  <div class="wrap">© 2026 The Fall Guy Creative (Pty) Ltd. Logged is a logbook, not a dive computer. <a href="/support/">Support</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/disclaimer/">Safety disclaimer</a></div>
+</footer>
+</body>
+</html>

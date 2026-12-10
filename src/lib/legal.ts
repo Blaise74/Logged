@@ -4,9 +4,9 @@
  */
 export const OWNER = 'The Fall Guy Creative (Pty) Ltd';
 export const APP = 'Logged';
-export const UPDATED = '9 December 2026';
+export const UPDATED = '10 December 2026';
 /** Filled in once the owner confirms a contact address. */
-export const CONTACT = 'privacy@thefallguy.co.za'; // placeholder: confirm with the owner before store submission
+export const CONTACT = 'logged@thefallguy.co.za';
 const contact = CONTACT ? `email ${CONTACT}` : 'use the support link on Logged’s App Store or Google Play page';
 
 /** Raise this when the terms, disclaimer or privacy policy change in a way people must agree to again. */

@@ -3,6 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
+import { AI_USES, getAiConsent, setAiConsent, type AiUse } from '@/lib/ai-consent';
 import { getAppLock, lockName, setAppLock } from '@/lib/app-lock';
 import { getAccount, type AccountInfo } from '@/lib/cloud/account';
 import { TESTER_ALLOWED, usePro } from '@/lib/pro';
@@ -16,6 +17,20 @@ import { THEMES } from '@/constants/palette';
 import { CONTACT, OWNER } from '@/lib/legal';
 import { useResetApp } from '@/lib/reset';
 import { wipeEverything } from '@/lib/wipe';
+
+/** One AI feature's yes, which the diver can take back here. */
+function AiSwitch({ use }: { use: AiUse }) {
+  const db = useSQLiteContext();
+  const [on, setOn] = useState(false);
+  useFocusEffect(useCallback(() => { getAiConsent(db, use).then(setOn); }, [db, use]));
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 8 }}>
+      <Text style={{ color: C.text, flex: 1 }}>{AI_USES[use].setting}</Text>
+      <Switch value={on} accessibilityLabel={AI_USES[use].setting} trackColor={{ true: C.cyan }}
+        onValueChange={async (v) => { setOn(v); await setAiConsent(db, use, v); }} />
+    </View>
+  );
+}
 
 export default function SettingsScreen() {
   const { appearance, night, setNight, themeId } = useAppearance();
@@ -86,6 +101,11 @@ export default function SettingsScreen() {
       <Card>
         <H2>Works offline</H2>
         <Muted>Your log, gear and packing lists live on this phone, so Logged works on a boat with no signal. Nothing needs to sync.</Muted>
+      </Card>
+      <Card>
+        <H2>AI features</H2>
+        <Muted>Logged asks before anything goes to an AI service. Switch one off to stop sending.</Muted>
+        {(Object.keys(AI_USES) as AiUse[]).map((use) => <AiSwitch key={use} use={use} />)}
       </Card>
       <Card>
         <H2>Your data</H2>
