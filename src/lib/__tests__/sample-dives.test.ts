@@ -11,7 +11,7 @@ test('sample dives look like real dives', () => {
     assert.ok(isSample(d));
     assert.ok(d.samples.length > 50);
     assert.equal(d.samples[0].depth, 0);
-    assert.ok(Math.max(...d.samples.map((s) => s.depth)) <= d.maxDepth + 1);
+    assert.equal(Math.max(...d.samples.map((s) => s.depth)), d.maxDepth);
     assert.ok(d.samples.some((s) => Math.abs(s.depth - 5) < 0.5), 'has a safety stop');
   }
   assert.ok(dives.some((d) => d.samples.some((s) => s.heartRate)), 'some carry heart rate');

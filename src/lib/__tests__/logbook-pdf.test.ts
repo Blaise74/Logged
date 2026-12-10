@@ -36,3 +36,12 @@ test('heart rate shows only when recorded', () => {
   const d = dive('b', '2026-01-01T10:00:00Z', { samples: [{ t: 0, depth: 0, heartRate: 80 }, { t: 60, depth: 5, heartRate: 100 }, { t: 120, depth: 0 }] });
   assert.equal(heartText(d), 'avg 90 · max 100 bpm');
 });
+
+test('one dive per page layout gives each dive its own page with running totals', () => {
+  const html = logbookHtml([dive('a', '2026-01-01T10:00:00Z'), dive('b', '2026-01-02T10:00:00Z')], {}, new Date('2026-02-01T00:00:00Z'), 'page');
+  assert.equal(html.match(/class="dive page"/g)?.length, 2);
+  assert.match(html, /Dives to date: <b>2<\/b>/);
+  assert.match(html, /Verified by/);
+  const compact = logbookHtml([dive('a', '2026-01-01T10:00:00Z')]);
+  assert.doesNotMatch(compact, /class="dive page"/);
+});

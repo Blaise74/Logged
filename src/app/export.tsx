@@ -7,7 +7,7 @@ import { Button, Card, H1, H2, Muted } from '@/components/ui';
 import { C } from '@/constants/palette';
 import { getKv } from '@/lib/db';
 import { startDate } from '@/lib/dive-math';
-import { logbookHtml, type LogbookOwner } from '@/lib/logbook-pdf';
+import { logbookHtml, type LogbookLayout, type LogbookOwner } from '@/lib/logbook-pdf';
 import { useDives } from '@/lib/use-dives';
 
 /** Turns the logbook into a printable PDF to share, save to Files or print. */
@@ -16,6 +16,7 @@ export default function ExportLogbook() {
   const { dives } = useDives();
   const [year, setYear] = useState<number | 'all'>('all');
   const [busy, setBusy] = useState(false);
+  const [layout, setLayout] = useState<LogbookLayout>('compact');
   const [owner, setOwner] = useState<LogbookOwner>({});
   useEffect(() => {
     (async () => setOwner({ name: await getKv<string>(db, 'diverName', ''), certs: await getKv<LogbookOwner['certs']>(db, 'certs', []) }))();
@@ -27,7 +28,7 @@ export default function ExportLogbook() {
     if (!chosen.length) return;
     setBusy(true);
     try {
-      const html = logbookHtml(chosen, owner);
+      const html = logbookHtml(chosen, owner, new Date(), layout);
       if (how === 'print') await Print.printAsync({ html });
       else {
         const { uri } = await Print.printToFileAsync({ html, width: 595, height: 842 });
@@ -47,6 +48,13 @@ export default function ExportLogbook() {
     </Pressable>
   );
 
+  const layoutChip = (label: string, value: LogbookLayout) => (
+    <Pressable key={value} onPress={() => setLayout(value)} accessibilityRole="button" accessibilityState={{ selected: layout === value }}
+      style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: layout === value ? C.cyan : C.tint }}>
+      <Text style={{ color: layout === value ? C.ink : C.tintText, fontWeight: '700' }}>{label}</Text>
+    </Pressable>
+  );
+
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 48 }}>
       <H1>Logbook PDF</H1>
@@ -58,6 +66,14 @@ export default function ExportLogbook() {
           {years.map((y) => chip(String(y), y))}
         </View>
         <Muted>{chosen.length} {chosen.length === 1 ? 'dive' : 'dives'}</Muted>
+      </Card>
+      <Card>
+        <H2>Layout</H2>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+          {layoutChip('Compact', 'compact')}
+          {layoutChip('One dive per page', 'page')}
+        </View>
+        <Muted>{layout === 'page' ? 'A full logbook page for each dive: big profile, conditions, gear, notes, a box for your buddy or instructor to sign, and running totals.' : 'Several dives per page, each with its profile and key details.'}</Muted>
       </Card>
       {busy ? <ActivityIndicator color={C.cyan} /> : (
         <>

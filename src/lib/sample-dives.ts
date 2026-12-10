@@ -9,17 +9,19 @@ interface Plan { site: string; area: string; country: string; lat: number; lon: 
 
 // Made-up sites and people, so reviewers and new divers can explore every screen.
 const PLANS: Plan[] = [
-  { site: 'Coral Garden', area: 'Coral Bay', country: 'Sample Coast', lat: -26.91, lon: 32.95, daysAgo: 120, hour: 8, max: 12.4, min: 55, temp: 25, buddy: 'Sam Rivera', species: ['Clownfish', 'Moorish idol'], notes: 'Check-out dive. Easy, calm and clear.', signedBy: 'Sam' },
-  { site: 'The Arch', area: 'Coral Bay', country: 'Sample Coast', lat: -26.94, lon: 32.97, daysAgo: 118, hour: 10, max: 18.2, min: 47, temp: 24, buddy: 'Sam Rivera', species: ['Honeycomb moray', 'Lionfish'], notes: 'Swam through the arch twice. Moray in the left wall.', heart: true },
-  { site: 'Turtle Ledge', area: 'Coral Bay', country: 'Sample Coast', lat: -26.97, lon: 32.99, daysAgo: 90, hour: 7, max: 15.6, min: 52, temp: 24, buddy: 'Ava Chen', species: ['Green turtle', 'Bluespotted ribbontail ray'], notes: 'Two turtles resting under the ledge.', signedBy: 'Ava' },
-  { site: 'Shark Point', area: 'Long Reef', country: 'Sample Coast', lat: -27.12, lon: 32.88, daysAgo: 75, hour: 6, max: 28.9, min: 40, temp: 22, buddy: 'Ava Chen', species: ['Raggedtooth shark', 'Potato bass'], notes: 'Four sharks on the sand at 27 m.', heart: true, nitrox: 32 },
-  { site: 'The Wreck', area: 'Long Reef', country: 'Sample Coast', lat: -27.15, lon: 32.91, daysAgo: 60, hour: 9, max: 31.5, min: 36, temp: 21, buddy: 'Sam Rivera', species: ['Giant trevally', 'Batfish'], notes: 'Old cargo ship. Batfish school over the bow.', heart: true, nitrox: 28, signedBy: 'Sam' },
-  { site: 'Pinnacle Rock', area: 'Long Reef', country: 'Sample Coast', lat: -27.18, lon: 32.93, daysAgo: 45, hour: 8, max: 24.0, min: 44, temp: 23, buddy: 'Ava Chen', species: ['Bigeye trevally', 'Anthias'], notes: 'Strong current on top, sheltered in the lee.' },
+  { site: 'Coral Garden', area: 'Coral Bay', country: 'Sample Coast', lat: -26.91, lon: 33.01, daysAgo: 120, hour: 8, max: 12.4, min: 55, temp: 25, buddy: 'Sam Rivera', species: ['Clownfish', 'Moorish idol'], notes: 'Check-out dive. Easy, calm and clear.', signedBy: 'Sam' },
+  { site: 'The Arch', area: 'Coral Bay', country: 'Sample Coast', lat: -26.94, lon: 33.03, daysAgo: 118, hour: 10, max: 18.2, min: 47, temp: 24, buddy: 'Sam Rivera', species: ['Honeycomb moray', 'Lionfish'], notes: 'Swam through the arch twice. Moray in the left wall.', heart: true },
+  { site: 'Turtle Ledge', area: 'Coral Bay', country: 'Sample Coast', lat: -26.97, lon: 33.05, daysAgo: 90, hour: 7, max: 15.6, min: 52, temp: 24, buddy: 'Ava Chen', species: ['Green turtle', 'Bluespotted ribbontail ray'], notes: 'Two turtles resting under the ledge.', signedBy: 'Ava' },
+  { site: 'Shark Point', area: 'Long Reef', country: 'Sample Coast', lat: -27.12, lon: 32.94, daysAgo: 75, hour: 6, max: 28.9, min: 40, temp: 22, buddy: 'Ava Chen', species: ['Raggedtooth shark', 'Potato bass'], notes: 'Four sharks on the sand at 27 m.', heart: true, nitrox: 32 },
+  { site: 'The Wreck', area: 'Long Reef', country: 'Sample Coast', lat: -27.15, lon: 32.97, daysAgo: 60, hour: 9, max: 31.5, min: 36, temp: 21, buddy: 'Sam Rivera', species: ['Giant trevally', 'Batfish'], notes: 'Old cargo ship. Batfish school over the bow.', heart: true, nitrox: 28, signedBy: 'Sam' },
+  { site: 'Pinnacle Rock', area: 'Long Reef', country: 'Sample Coast', lat: -27.18, lon: 32.99, daysAgo: 45, hour: 8, max: 24.0, min: 44, temp: 23, buddy: 'Ava Chen', species: ['Bigeye trevally', 'Anthias'], notes: 'Strong current on top, sheltered in the lee.' },
   { site: 'Manta Station', area: 'Blue Point', country: 'Sample Coast', lat: -23.85, lon: 35.56, daysAgo: 30, hour: 9, max: 21.3, min: 50, temp: 25, buddy: 'Ava Chen', species: ['Reef manta ray', 'Cleaner wrasse'], notes: 'Manta circled the cleaning station for ten minutes.', heart: true, signedBy: 'Ava' },
   { site: 'Night Reef', area: 'Blue Point', country: 'Sample Coast', lat: -23.87, lon: 35.55, daysAgo: 29, hour: 19, max: 11.8, min: 48, temp: 24, buddy: 'Sam Rivera', species: ['Spanish dancer', 'Octopus'], notes: 'Night dive. Spanish dancer in the torch light.' },
   { site: 'Sandy Bay', area: 'Blue Point', country: 'Sample Coast', lat: -23.89, lon: 35.53, daysAgo: 12, hour: 11, max: 9.6, min: 62, temp: 26, buddy: 'Sam Rivera', species: ['Seahorse', 'Pipefish'], notes: 'Muck dive. Yellow seahorse on the seagrass.', heart: true },
   { site: 'Drop-off', area: 'Blue Point', country: 'Sample Coast', lat: -23.91, lon: 35.57, daysAgo: 4, hour: 8, max: 26.7, min: 42, temp: 23, buddy: 'Ava Chen', species: ['Whitetip reef shark', 'Napoleon wrasse'], notes: 'Wall dive along the drop-off.', nitrox: 32, signedBy: 'Ava' },
 ];
+
+const ACTIVITIES = [['Reef'], ['Reef', 'Photo'], ['Reef'], ['Deep'], ['Wreck', 'Deep'], ['Drift'], ['Reef', 'Photo'], ['Night'], ['Muck', 'Photo'], ['Wall']];
 
 const SIGNERS = {
   Sam: { name: 'Sam Rivera', role: 'Divemaster' as const, cert: 'DM #000123 (sample)', path: 'M20 80 C40 20 60 20 70 70 S100 100 120 50 S160 20 170 70 L200 60 C220 50 240 90 270 40' },
@@ -60,7 +62,7 @@ export function sampleDives(now = new Date()): Dive[] {
       number: i + 1,
       start: start.toISOString(),
       durationSec: p.min * 60,
-      maxDepth: p.max,
+      maxDepth: Math.max(...samples.map((s) => s.depth)),
       avgDepth: Math.round(avg * 10) / 10,
       minTemp: Math.min(...samples.map((s) => s.temp ?? p.temp)),
       maxTemp: p.temp,
@@ -70,19 +72,18 @@ export function sampleDives(now = new Date()): Dive[] {
       buddy: p.buddy,
       notes: p.notes,
       species: p.species,
-      tags: [SAMPLE_TAG],
       gases: [{ o2, he: 0 }],
       tanks: [{ sizeL: 12, startBar: 200, endBar: 60 + i * 5, gas: { o2, he: 0 } }],
-      source: { kind: 'manual', device: 'Sample dive' },
+      source: { kind: 'manual', device: 'Dive computer' },
       samples,
       kitId: SAMPLE_KIT,
       handSignatures: p.signedBy ? [{ id: `sample-sig-${i + 1}`, ...SIGNERS[p.signedBy], at: new Date(start.getTime() + p.min * 60_000 + 1_800_000).toISOString() }] : undefined,
-      log: { area: p.area, country: p.country, water: 'Salt', entry: i % 3 === 0 ? 'Shore' : 'Boat', visibilityM: String(12 + (i % 5) * 3), weightKg: 4, operator: 'Sample Dive Centre' },
+      log: { area: p.area, country: p.country, water: 'Salt', entry: i % 3 === 0 ? 'Shore' : 'Boat', visibilityM: String(12 + (i % 5) * 3), weightKg: 4, operator: 'Sample Dive Centre', activities: ACTIVITIES[i % ACTIVITIES.length] },
     } satisfies Dive;
   });
 }
 
-export const isSample = (d: Dive) => !!d.tags?.includes(SAMPLE_TAG);
+export const isSample = (d: Dive) => d.id.startsWith('sample-') || !!d.tags?.includes(SAMPLE_TAG);
 
 /** Made-up certification cards, in the shape the Certs screen keeps. */
 export const SAMPLE_CERTS = [
