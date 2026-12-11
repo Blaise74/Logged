@@ -1,7 +1,7 @@
 import { UNDER_TABS } from '@/components/site-map-shared';
 import { Link, router } from 'expo-router';
 import { HeaderButton, TabHeader } from '@/components/app-header';
-import { Column, TabBackdrop } from '@/components/backdrop';
+import { Column, TabBackdrop, TWO_COLUMNS, useColumnWidth } from '@/components/backdrop';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { NavCard } from '@/components/nav-card';
 import { Card, H2, Muted } from '@/components/ui';
@@ -23,6 +23,7 @@ export default function Me() {
   const top = Math.max(1, ...s.byMonth.map((m) => m.count));
   const species = lifeList(dives).length;
 
+  const wide = useColumnWidth() >= TWO_COLUMNS;
   return (
     <View style={{ flex: 1 }}>
       <TabBackdrop />
@@ -35,15 +36,20 @@ export default function Me() {
           </Pressable>
         </Link>
 
-        <NavCard href="/life" title="Life list" sub="Every species you've logged" badge={species ? `${species}` : undefined} />
-        <NavCard href="/me/recap" title="Year in review" sub={`Your ${new Date().getFullYear()} underwater`} />
-        <NavCard href="/me/trips" title="Trips" sub="Postcards from every dive trip" />
-        <NavCard href="/me/challenges" title="Challenges and badges" sub="Monthly goals and milestones" />
-        <NavCard href="/me/buddies" title="Buddies" sub="Everyone you've dived with" />
-        <NavCard href="/me/certs" title="Certifications" sub="Your cards, ready offline" />
-        <NavCard href="/me/stamps" title="Stamp passport" sub="Stamps from the dive centres you visit" />
-        <NavCard href="/gear" title="Gear" sub="Gear locker, kits, packing lists and service reminders" />
-        <NavCard href="/settings" title="Settings" sub="Themes, wallpapers, privacy and legal" />
+        {/* Two columns of cards on an iPad. */}
+        <View style={wide ? { flexDirection: 'row', flexWrap: 'wrap', gap: 12 } : { gap: 16 }}>
+          {[
+            <NavCard href="/life" title="Life list" sub="Every species you've logged" badge={species ? `${species}` : undefined} />,
+            <NavCard href="/me/recap" title="Year in review" sub={`Your ${new Date().getFullYear()} underwater`} />,
+            <NavCard href="/me/trips" title="Trips" sub="Postcards from every dive trip" />,
+            <NavCard href="/me/challenges" title="Challenges and badges" sub="Monthly goals and milestones" />,
+            <NavCard href="/me/buddies" title="Buddies" sub="Everyone you've dived with" />,
+            <NavCard href="/me/certs" title="Certifications" sub="Your cards, ready offline" />,
+            <NavCard href="/me/stamps" title="Stamp passport" sub="Stamps from the dive centres you visit" />,
+            <NavCard href="/gear" title="Gear" sub="Gear locker, kits, packing lists and service reminders" />,
+            <NavCard href="/settings" title="Settings" sub="Themes, wallpapers, privacy and legal" />
+          ].map((card, i) => <View key={i} style={wide ? { width: '48.9%' } : undefined}>{card}</View>)}
+        </View>
 
         <Card>
           <H2>Dives per month</H2>

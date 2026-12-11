@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { baseOf, COLOURS, useAppearance, usesBackdrops, WALLPAPERS, type Appearance } from '@/lib/appearance';
 import { mediaUri } from '@/lib/media';
@@ -112,9 +112,25 @@ export function TabBackdrop() {
 }
 
 /**
- * Keeps a screen's content to a readable width on iPad and wide tablets,
+ * How wide a screen's content may be. Phones use their full width; iPads
+ * and wide tablets use about 92% of the screen, up to 1100 pt.
+ */
+export function columnWidth(screen: number) {
+  return screen >= 900 ? Math.min(1100, Math.round(screen * 0.92)) : Math.min(screen, 760);
+}
+
+/** The content width for this window (see columnWidth). */
+export function useColumnWidth() {
+  return columnWidth(useWindowDimensions().width);
+}
+
+/** Wide enough to set content side by side in two columns. */
+export const TWO_COLUMNS = 900;
+
+/**
+ * Keeps a screen's content to the column width on iPad and wide tablets,
  * centred over the full-width background. Phones are unaffected.
  */
 export function Column({ children }: { children: ReactNode }) {
-  return <View style={{ flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center' }}>{children}</View>;
+  return <View style={{ flex: 1, width: '100%', maxWidth: useColumnWidth(), alignSelf: 'center' }}>{children}</View>;
 }

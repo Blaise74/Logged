@@ -1,20 +1,12 @@
 import { useCallback, type ReactNode } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
-import { Image } from 'expo-image';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
+import { LoggedMark, Wordmark } from '@/components/logo';
 import { C, theme } from '@/constants/palette';
 import { useDives } from '@/lib/use-dives';
-
-const ICON = require('@/assets/images/icon.png');
-/** The wordmark, trimmed to 407 x 192, in the colour each header needs. */
-const WORDMARK = {
-  lime: require('@/assets/images/wordmark-lime.png'),
-  purple: require('@/assets/images/wordmark-purple.png'),
-  white: require('@/assets/images/wordmark-white.png'),
-} as const;
 
 /** Total time underwater as "87 h 30". */
 function hours(sec: number) {
@@ -69,8 +61,8 @@ export function TabHeader({ title, actions }: { title: string; actions?: ReactNo
           </Svg>
         )}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Image source={ICON} style={{ width: 34, height: 34, borderRadius: 9 }} accessibilityIgnoresInvertColors />
-          <Image source={WORDMARK[t.wordmark]} style={{ height: 32, width: Math.round(32 * 407 / 192) }} contentFit="contain" accessibilityLabel="logged" />
+          <LoggedMark size={44} />
+          <Wordmark height={44} colour={t.wordmark} />
         </View>
         {t.header === 'plain' ? (
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>

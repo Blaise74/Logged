@@ -4,7 +4,7 @@ import { BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, View } 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LegalBody } from '@/components/legal-body';
 import { Button, Muted, s as ui } from '@/components/ui';
-import { LoggedMark } from '@/components/logo';
+import { BrandLockup } from '@/components/logo';
 import { C, themed } from '@/constants/palette';
 import { getKv, setKv } from '@/lib/db';
 import { AGREEMENT_VERSION, DOCS, TITLES, type LegalDoc } from '@/lib/legal';
@@ -47,7 +47,7 @@ export function WelcomeGate() {
         </ScrollView>
       ) : (
         <ScrollView contentContainerStyle={{ padding: 22, paddingTop: insets.top + 28, paddingBottom: insets.bottom + 28, gap: 18, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
-          <LoggedMark size={56} />
+          <BrandLockup />
           <Text style={ui.h1} accessibilityRole="header">Before you dive in</Text>
           {POINTS.map(([title, text]) => (
             <View key={title} style={styles.point}>

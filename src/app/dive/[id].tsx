@@ -3,6 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Image } from 'expo-image';
+import { TWO_COLUMNS, useColumnWidth } from '@/components/backdrop';
 import { NavCard } from '@/components/nav-card';
 import { LogEditor } from '@/components/log-editor';
 import { LogbookPage } from '@/components/logbook-page';
@@ -21,6 +22,7 @@ export default function DiveScreen() {
   const { dives, reload } = useDives();
   const { kits, setLastKit } = useGear();
   const d = dives.find((x) => x.id === id);
+  const wide = useColumnWidth() >= TWO_COLUMNS;
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   // Oldest first, so "up" is the dive before and "down" the dive after, as in a paper logbook.
@@ -54,6 +56,9 @@ export default function DiveScreen() {
         ),
       }} />
 
+      {/* On an iPad the logbook page and profile sit on the left, the rest on the right. */}
+      <View style={wide ? { flexDirection: 'row', gap: 16, alignItems: 'flex-start' } : { gap: 16 }}>
+      <View style={wide ? { flex: 3, gap: 16 } : { gap: 16 }}>
       {editing ? (
         <LogEditor key={d.id} dive={d} onSave={saveEdit} onCancel={() => setEditing(false)} />
       ) : (
@@ -62,6 +67,8 @@ export default function DiveScreen() {
           <Button title="Edit logbook page" kind="ghost" onPress={() => setEditing(true)} />
         </>
       )}
+      </View>
+      <View style={wide ? { flex: 2, gap: 16 } : { gap: 16 }}>
 
       <Card>
         <H2>Logged Debrief</H2>
@@ -125,6 +132,8 @@ export default function DiveScreen() {
       ) : (
         <Button title="Delete dive" kind="ghost" onPress={() => setConfirmDelete(true)} />
       )}
+      </View>
+      </View>
     </ScrollView>
   );
 }

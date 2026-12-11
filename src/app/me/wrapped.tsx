@@ -3,7 +3,7 @@ import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { LoggedMark } from '@/components/logo';
+import { LoggedMark, Wordmark } from '@/components/logo';
 import { recap, years, type Recap } from '@/lib/insights';
 import { shareView, type ViewRef } from '@/lib/share-image';
 import { useDives } from '@/lib/use-dives';
@@ -84,7 +84,7 @@ function Page({ slide: s, w, h, r, children }: { slide: Slide; w: number; h: num
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <LoggedMark size={30} />
-          <Text style={{ color: '#fff', fontSize: 18, fontWeight: '800' }}>Logged</Text>
+          <Wordmark height={28} colour="white" />
         </View>
         {children}
       </View>

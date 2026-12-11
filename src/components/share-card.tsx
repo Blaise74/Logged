@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import type { Ref } from 'react';
 import { Text, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { LoggedMark } from '@/components/logo';
+import { LoggedMark, Wordmark } from '@/components/logo';
 import { MiniProfile } from '@/components/mini-profile';
 import { mediaUri } from '@/lib/media';
 import type { ViewRef } from '@/lib/share-image';
@@ -85,7 +85,7 @@ export function ShareCard({ dive: d, look, photo, ref }: { dive: Dive; look: Car
           ) : null}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <LoggedMark size={22} />
-            <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>Logged</Text>
+            <Wordmark height={20} colour="white" />
           </View>
         </View>
       </View>

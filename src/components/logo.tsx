@@ -1,19 +1,44 @@
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { Image } from 'expo-image';
+import { View } from 'react-native';
+import { theme } from '@/constants/palette';
 
-/** The Logged mark: a dive profile whose ascent ends as a tick. */
+const ICON = require('@/assets/images/icon.png');
+/** The wordmark, trimmed to 407 x 192, in the three colours it comes in. */
+const WORDMARK = {
+  lime: require('@/assets/images/wordmark-lime.png'),
+  purple: require('@/assets/images/wordmark-purple.png'),
+  white: require('@/assets/images/wordmark-white.png'),
+} as const;
+export type WordmarkColour = keyof typeof WORDMARK;
+const ASPECT = 407 / 192;
+
+/** The Logged app icon, rounded like it is on the home screen. */
 export function LoggedMark({ size = 28 }: { size?: number }) {
+  return <Image source={ICON} style={{ width: size, height: size, borderRadius: Math.round(size * 0.26) }} accessibilityLabel="Logged logo" />;
+}
+
+/** The "logged" wordmark image, sized by its height. */
+export function Wordmark({ height, colour }: { height: number; colour: WordmarkColour }) {
+  return <Image source={WORDMARK[colour]} style={{ height, width: Math.round(height * ASPECT) }} contentFit="contain" accessibilityLabel="logged" />;
+}
+
+/**
+ * The wordmark colour for the current theme: on its header band, the theme's
+ * own; on a page, lime only when the page is dark, otherwise purple (never
+ * lime on a light page).
+ */
+export function wordmarkFor(onBand: boolean): WordmarkColour {
+  const t = theme();
+  if (onBand) return t.wordmark;
+  return t.dark ? 'lime' : 'purple';
+}
+
+/** Icon and wordmark side by side, for the welcome, sign-in and lock screens. */
+export function BrandLockup({ icon = 96, word = 64, onBand = false }: { icon?: number; word?: number; onBand?: boolean }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 350 350" accessibilityLabel="Logged logo">
-      <Defs>
-        <LinearGradient id="lg" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#1a7fa6" />
-          <Stop offset="1" stopColor="#062a44" />
-        </LinearGradient>
-      </Defs>
-      <Rect width={350} height={350} rx={80} fill="url(#lg)" />
-      <Path d="M44 104 L68 208 L162 202 L194 240 L306 110" stroke="#ffffff" strokeWidth={28}
-        strokeLinejoin="round" strokeLinecap="round" fill="none" />
-      <Circle cx={306} cy={110} r={18} fill="#ff7a59" />
-    </Svg>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Math.round(icon * 0.14) }} accessible accessibilityLabel="Logged">
+      <LoggedMark size={icon} />
+      <Wordmark height={word} colour={wordmarkFor(onBand)} />
+    </View>
   );
 }

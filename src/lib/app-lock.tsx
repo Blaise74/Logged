@@ -2,7 +2,7 @@ import * as LocalAuthentication from 'expo-local-authentication';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform, StyleSheet, Text, View } from 'react-native';
-import { LoggedMark } from '@/components/logo';
+import { BrandLockup } from '@/components/logo';
 import { Button, Muted } from '@/components/ui';
 import { C, themed } from '@/constants/palette';
 import { getKv, setKv } from './db';
@@ -77,7 +77,7 @@ export function AppLock() {
   if (!locked) return null;
   return (
     <View style={[StyleSheet.absoluteFill, st.cover]} accessibilityViewIsModal>
-      <LoggedMark size={96} />
+      <BrandLockup />
       <Text style={st.title}>Logged is locked</Text>
       <Muted>Unlock with {name} to see your logbook.</Muted>
       <View style={{ alignSelf: 'stretch', marginTop: 12 }}><Button title="Unlock" onPress={unlock} /></View>

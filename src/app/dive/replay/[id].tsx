@@ -1,4 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
+import { columnWidth } from '@/components/backdrop';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PanResponder, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Defs, Line, Path, Polygon, RadialGradient, Stop } from 'react-native-svg';
@@ -16,7 +17,7 @@ export default function ReplayScreen() {
   const { dives } = useDives();
   const d = dives.find((x) => x.id === id);
   const { width: screen } = useWindowDimensions();
-  const W = Math.min(screen, 760) - 40;
+  const W = columnWidth(screen) - 40;
   const H = Math.round(W * 1.05);
 
   // A new random route every time the replay opens, and on "New route".
@@ -132,8 +133,8 @@ export default function ReplayScreen() {
         <Svg width={W} height={H} pointerEvents="none">
           <Defs>
             <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
-              <Stop offset="0" stopColor={'#4fd6e0'} stopOpacity="0.9" />
-              <Stop offset="1" stopColor={'#4fd6e0'} stopOpacity="0" />
+              <Stop offset="0" stopColor={'#DBFC04'} stopOpacity="0.9" />
+              <Stop offset="1" stopColor={'#DBFC04'} stopOpacity="0" />
             </RadialGradient>
           </Defs>
           <Polygon points={quad(floor)} fill="rgba(244,200,106,0.16)" stroke="rgba(244,200,106,0.4)" strokeWidth={1} />
@@ -145,12 +146,12 @@ export default function ReplayScreen() {
           <Line x1={P(-E, -E, 0).x} y1={P(-E, -E, 0).y} x2={P(-E, -E, floor).x} y2={P(-E, -E, floor).y} stroke="rgba(110,190,235,0.22)" strokeWidth={1} />
           <Path d={line(path, floor)} stroke="rgba(0,0,0,0.35)" strokeWidth={3} fill="none" />
           <Path d={line(path)} stroke="rgba(232,244,248,0.22)" strokeWidth={2} fill="none" strokeLinejoin="round" />
-          <Path d={line(done)} stroke={'#4fd6e0'} strokeWidth={3} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+          <Path d={line(done)} stroke={'#DBFC04'} strokeWidth={3} fill="none" strokeLinejoin="round" strokeLinecap="round" />
           <Line x1={top.x} y1={top.y} x2={diver.x} y2={diver.y} stroke="rgba(79,214,224,0.5)" strokeWidth={1} strokeDasharray="3 4" />
           <Circle cx={shadow.x} cy={shadow.y} r={5} fill="rgba(0,0,0,0.4)" />
           <Polygon points={quad(0)} fill="rgba(79,214,224,0.08)" stroke="rgba(79,214,224,0.45)" strokeWidth={1} />
           <Circle cx={diver.x} cy={diver.y} r={18} fill="url(#glow)" />
-          <Circle cx={diver.x} cy={diver.y} r={6} fill={'#e8f4f8'} stroke={'#4fd6e0'} strokeWidth={2} />
+          <Circle cx={diver.x} cy={diver.y} r={6} fill={'#e8f4f8'} stroke={'#DBFC04'} strokeWidth={2} />
         </Svg>
         <Text pointerEvents="none" style={[st.depthTag, { left: Math.min(W - 90, diver.x + 12), top: Math.max(4, diver.y - 26) }]}>{now.z.toFixed(1)} m</Text>
       </View>
@@ -189,11 +190,11 @@ export default function ReplayScreen() {
 }
 
 const st = themed(() => StyleSheet.create({
-  scene: { alignSelf: 'center', borderRadius: 18, overflow: 'hidden', backgroundColor: 'rgba(3, 20, 32, 0.85)', borderWidth: 1, borderColor: C.line },
-  depthTag: { position: 'absolute', color: '#e8f4f8', fontSize: 13, fontWeight: '700', backgroundColor: 'rgba(6,24,38,0.8)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: 'hidden' },
+  scene: { alignSelf: 'center', borderRadius: 18, overflow: 'hidden', backgroundColor: 'rgba(20, 5, 56, 0.92)', borderWidth: 1, borderColor: C.line },
+  depthTag: { position: 'absolute', color: '#e8f4f8', fontSize: 13, fontWeight: '700', backgroundColor: 'rgba(39,10,113,0.85)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: 'hidden' },
   controls: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   play: { width: 48, height: 48, borderRadius: 24, backgroundColor: C.cyan, alignItems: 'center', justifyContent: 'center' },
   playText: { color: C.ink, fontSize: 18, fontWeight: '800' },
   bar: { height: 28, justifyContent: 'center', borderRadius: 14, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, overflow: 'hidden' },
-  barFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: 'rgba(79,214,224,0.35)' },
+  barFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: C.tint },
 }));

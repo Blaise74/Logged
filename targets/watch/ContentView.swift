@@ -1,8 +1,8 @@
 import SwiftUI
 
-private let cyan = Color(red: 0.31, green: 0.84, blue: 0.88)
+private let cyan = Color(red: 0.859, green: 0.988, blue: 0.016) // lime #DBFC04
 private let sand = Color(red: 0.96, green: 0.78, blue: 0.42)
-private let muted = Color(red: 0.56, green: 0.70, blue: 0.77)
+private let muted = Color(red: 0.725, green: 0.682, blue: 0.875) // lilac #B9AEDF
 
 struct ContentView: View {
   @EnvironmentObject var store: SummaryStore

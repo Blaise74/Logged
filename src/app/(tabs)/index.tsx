@@ -1,8 +1,8 @@
 import { UNDER_TABS } from '@/components/site-map-shared';
 import { router } from 'expo-router';
-import { Column, TabBackdrop } from '@/components/backdrop';
+import { Column, TabBackdrop, TWO_COLUMNS, useColumnWidth } from '@/components/backdrop';
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { HeaderButton, TabHeader } from '@/components/app-header';
 import { MiniProfile } from '@/components/mini-profile';
 import { NoFlyBanner } from '@/components/no-fly-banner';
@@ -30,7 +30,9 @@ export default function Logbook() {
   const clearSamples = async () => { await clearSampleData(db); await Promise.all([reload(), gear.reload()]); };
   const [q, setQ] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const { width } = useWindowDimensions();
+  const width = useColumnWidth();
+  // On an iPad the dives sit in two columns of cards.
+  const cols = width >= TWO_COLUMNS ? 2 : 1;
   const shown = useMemo(() => {
     const k = q.trim().toLowerCase();
     if (!k) return dives;
@@ -60,12 +62,15 @@ export default function Logbook() {
             </View>
           </View>
           {selected.samples.length > 1
-            ? <MiniProfile samples={selected.samples} width={Math.min(width, 760) - 64} height={84} grid />
+            ? <MiniProfile samples={selected.samples} width={width - 64} height={84} grid />
             : <View style={{ height: 84, justifyContent: 'center' }}><Muted>No depth profile for this dive.</Muted></View>}
           <Text style={{ color: C.cyan, fontSize: 13, fontWeight: '600' }}>Tap a dive below to preview it · tap here to open ›</Text>
         </Pressable>
       )}
       <FlatList
+        key={cols}
+        numColumns={cols}
+        columnWrapperStyle={cols > 1 ? { gap: 12 } : undefined}
         data={shown}
         keyExtractor={(d) => d.id}
         contentContainerStyle={{ padding: 20, gap: 0, paddingBottom: 40 + UNDER_TABS }}
@@ -95,7 +100,7 @@ export default function Logbook() {
         renderItem={({ item: d }) => {
           const on = d.id === selected?.id;
           return (
-            <Pressable style={[st.row, on && st.rowOn]} accessibilityRole="button" accessibilityState={{ selected: on }}
+            <Pressable style={[st.row, cols > 1 && st.cell, on && st.rowOn]} accessibilityRole="button" accessibilityState={{ selected: on }}
               accessibilityHint={on ? 'Opens the dive' : 'Shows its profile at the top'}
               onPress={() => (on ? open(d) : setSelectedId(d.id))} onLongPress={() => open(d)}>
               <Text style={st.num} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>#{d.number ?? '–'}</Text>
@@ -122,6 +127,7 @@ const st = themed(() => StyleSheet.create({
   search: { backgroundColor: C.card, borderColor: C.line, borderWidth: 1, borderRadius: 12, height: 46, paddingHorizontal: 14, color: C.text, fontSize: 16 },
   preview: { backgroundColor: C.card, borderRadius: 16, padding: 12, marginHorizontal: 20, marginTop: 8, gap: 8, borderWidth: 1, borderColor: C.line },
   rowOn: { backgroundColor: C.card, borderRadius: 12 },
+  cell: { flex: 1, maxWidth: '50%', paddingHorizontal: 10, borderRadius: 12, borderBottomWidth: 0, borderWidth: 1, borderColor: C.line, marginBottom: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.line, minHeight: 60 },
   num: { width: 44, color: C.muted, fontSize: 15, textAlign: 'center' },
   site: { color: C.text, fontWeight: '600', fontSize: 16 },

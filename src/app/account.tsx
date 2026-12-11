@@ -5,9 +5,10 @@ import * as WebBrowser from 'expo-web-browser';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { BrandLockup } from '@/components/logo';
 import { NavCard } from '@/components/nav-card';
 import { Button, Card, H1, H2, Muted } from '@/components/ui';
-import { C } from '@/constants/palette';
+import { C, theme } from '@/constants/palette';
 import {
   accountProblem, deleteAccount, getAccount, openAccount, restoreFromAccount, saveToAccount, sendEmailCode, signOut,
   type AccountInfo, type Opened, type Proof,
@@ -136,13 +137,14 @@ export default function AccountScreen() {
 
       {!me && step.kind === 'start' ? (
         <>
+          <View style={{ alignItems: 'center', paddingVertical: 8 }}><BrandLockup /></View>
           <Muted>Sign in so a new phone can get your logbook back. Your logbook is locked with a backup password only you know, so not even Logged can read it.</Muted>
           {busy ? <ActivityIndicator color={C.cyan} style={{ padding: 20 }} /> : (
             <View style={{ gap: 10 }}>
               {apple ? (
                 <AppleAuthentication.AppleAuthenticationButton
                   buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
-                  buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
+                  buttonStyle={theme().dark ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
                   cornerRadius={14} style={{ height: 52 }} onPress={signInApple} />
               ) : null}
               {(google === 'ready' || google === 'pro') && googleReady() ? <GoogleButton onToken={(t) => signedIn({ google: t })} /> : null}
