@@ -101,11 +101,11 @@ export default function CertsScreen() {
 
       {sorted.map((c) => (
         <Pressable key={c.id} onPress={() => setEdit(c)} accessibilityRole="button" accessibilityLabel={`${c.agency} ${c.level}, edit`}
-          style={{ borderRadius: 18, padding: 18, gap: 6, backgroundColor: '#0f4a6b', borderWidth: 1, borderColor: 'rgba(110,190,235,0.38)', overflow: 'hidden' }}>
-          <View style={{ position: 'absolute', right: -50, top: -50, width: 160, height: 160, borderRadius: 80, borderWidth: 24, borderColor: 'rgba(79,214,224,0.16)' }} />
-          <Text style={{ color: '#9cecf2', fontSize: 14, fontWeight: '700' }}>{c.agency || 'Certification'}</Text>
-          <Text style={{ color: '#e8f4f8', fontSize: 24, fontWeight: '800' }}>{c.level}</Text>
-          <Text style={{ color: '#c7dde6', fontSize: 14 }}>
+          style={{ borderRadius: 18, padding: 18, gap: 6, backgroundColor: '#270A71', borderWidth: 1, borderColor: '#3A1A92', overflow: 'hidden' }}>
+          <View style={{ position: 'absolute', right: -50, top: -50, width: 160, height: 160, borderRadius: 80, borderWidth: 24, borderColor: 'rgba(219,252,4,0.16)' }} />
+          <Text style={{ color: '#DBFC04', fontSize: 14, fontWeight: '700' }}>{c.agency || 'Certification'}</Text>
+          <Text style={{ color: '#FFFFFF', fontSize: 24, fontWeight: '800' }}>{c.level}</Text>
+          <Text style={{ color: '#E6E0F7', fontSize: 14 }}>
             {[c.number && `No. ${c.number}`, c.date, c.instructor && `Instructor ${c.instructor}`].filter(Boolean).join(' · ') || 'Tap to add the number and date'}
           </Text>
           {c.photo ? (

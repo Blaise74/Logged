@@ -161,7 +161,7 @@ const st = themed(() => StyleSheet.create({
   readLabel: { color: C.muted, fontSize: 12 },
   readValue: { color: C.text, fontSize: 18, fontWeight: '700' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  play: { backgroundColor: C.coral, borderRadius: 22, height: 44, paddingHorizontal: 16, justifyContent: 'center' },
+  play: { backgroundColor: C.cyan, borderRadius: 22, height: 44, paddingHorizontal: 16, justifyContent: 'center' },
   playText: { color: C.ink, fontWeight: '700', fontSize: 15 },
   legend: { color: C.muted, fontSize: 12, flex: 1 },
 }));

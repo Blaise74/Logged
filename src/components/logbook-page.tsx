@@ -213,7 +213,7 @@ function SimpleProfile({ max, avg, minutes, gas }: { max: number; avg?: number; 
   const path = `M 10 ${TOP} L 70 ${TOP} L 110 ${BOT} L 210 ${BOT} L 250 ${TOP} L 290 ${TOP}`;
   return (
     <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} accessibilityLabel={`Square profile, ${max} metres for ${minutes} minutes`}>
-      <Path d={`${path} Z`} fill="rgba(79,214,224,0.10)" />
+      <Path d={`${path} Z`} fill={C.cardHi} />
       <Path d={path} stroke={C.cyan} strokeWidth={3} fill="none" strokeLinejoin="round" />
       {avg !== undefined ? <SvgText x={10} y={TOP - 10} fill={C.muted} fontSize={12}>{`avg ${avg} m`}</SvgText> : null}
       {gas ? <SvgText x={290} y={TOP - 10} fill={C.muted} fontSize={12} textAnchor="end">{gas}</SvgText> : null}
@@ -225,7 +225,7 @@ function SimpleProfile({ max, avg, minutes, gas }: { max: number; avg?: number; 
 
 const st = themed(() => StyleSheet.create({
   page: { backgroundColor: C.card, borderColor: C.line, borderWidth: 1, borderRadius: 20, overflow: 'hidden' },
-  header: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 18, paddingVertical: 14, backgroundColor: 'rgba(79,214,224,0.10)', borderBottomColor: C.lineHi, borderBottomWidth: 1 },
+  header: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 18, paddingVertical: 14, backgroundColor: C.cardHi, borderBottomColor: C.lineHi, borderBottomWidth: 1 },
   number: { color: C.cyan, fontSize: 34, fontWeight: '800', lineHeight: 38 },
   headVal: { color: C.text, fontSize: 18, fontWeight: '700' },
   section: { paddingHorizontal: 18, paddingVertical: 14, gap: 10, borderBottomColor: C.line, borderBottomWidth: StyleSheet.hairlineWidth },

@@ -141,15 +141,15 @@ export default function ReplayScreen() {
           {grid.map((g, i) => <Line key={i} x1={g.a.x} y1={g.a.y} x2={g.b.x} y2={g.b.y} stroke="rgba(244,200,106,0.18)" strokeWidth={1} />)}
           {ruler.map((m) => {
             const a = P(-E, -E, m), b = P(-E * 0.94, -E, m);
-            return <Line key={m} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={'#8fb3c4'} strokeWidth={1} />;
+            return <Line key={m} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={'#B9AEDF'} strokeWidth={1} />;
           })}
-          <Line x1={P(-E, -E, 0).x} y1={P(-E, -E, 0).y} x2={P(-E, -E, floor).x} y2={P(-E, -E, floor).y} stroke="rgba(110,190,235,0.22)" strokeWidth={1} />
+          <Line x1={P(-E, -E, 0).x} y1={P(-E, -E, 0).y} x2={P(-E, -E, floor).x} y2={P(-E, -E, floor).y} stroke="rgba(185,174,223,0.22)" strokeWidth={1} />
           <Path d={line(path, floor)} stroke="rgba(0,0,0,0.35)" strokeWidth={3} fill="none" />
           <Path d={line(path)} stroke="rgba(232,244,248,0.22)" strokeWidth={2} fill="none" strokeLinejoin="round" />
           <Path d={line(done)} stroke={'#DBFC04'} strokeWidth={3} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-          <Line x1={top.x} y1={top.y} x2={diver.x} y2={diver.y} stroke="rgba(79,214,224,0.5)" strokeWidth={1} strokeDasharray="3 4" />
+          <Line x1={top.x} y1={top.y} x2={diver.x} y2={diver.y} stroke="rgba(219,252,4,0.5)" strokeWidth={1} strokeDasharray="3 4" />
           <Circle cx={shadow.x} cy={shadow.y} r={5} fill="rgba(0,0,0,0.4)" />
-          <Polygon points={quad(0)} fill="rgba(79,214,224,0.08)" stroke="rgba(79,214,224,0.45)" strokeWidth={1} />
+          <Polygon points={quad(0)} fill="rgba(219,252,4,0.08)" stroke="rgba(219,252,4,0.45)" strokeWidth={1} />
           <Circle cx={diver.x} cy={diver.y} r={18} fill="url(#glow)" />
           <Circle cx={diver.x} cy={diver.y} r={6} fill={'#e8f4f8'} stroke={'#DBFC04'} strokeWidth={2} />
         </Svg>

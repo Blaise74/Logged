@@ -2,7 +2,7 @@ import * as LocalAuthentication from 'expo-local-authentication';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform, StyleSheet, Text, View } from 'react-native';
-import { BrandLockup } from '@/components/logo';
+import { BrandLockup, useCoverStatusBar } from '@/components/logo';
 import { Button, Muted } from '@/components/ui';
 import { C, themed } from '@/constants/palette';
 import { getKv, setKv } from './db';
@@ -74,6 +74,7 @@ export function AppLock() {
 
   useEffect(() => { if (locked) unlock(); }, [locked, unlock]);
 
+  useCoverStatusBar(locked);
   if (!locked) return null;
   return (
     <View style={[StyleSheet.absoluteFill, st.cover]} accessibilityViewIsModal>

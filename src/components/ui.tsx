@@ -82,7 +82,7 @@ export const s = themed(() => StyleSheet.create({
   h1: { color: C.text, fontSize: 36, fontWeight: '800', letterSpacing: -0.5 },
   h2: { color: C.text, fontSize: 20, fontWeight: '700' },
   muted: { color: C.muted, fontSize: 14 },
-  btn: { backgroundColor: C.coral, borderRadius: 12, minHeight: 48, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
+  btn: { backgroundColor: C.cyan, borderRadius: 12, minHeight: 48, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
   ghost: { backgroundColor: 'transparent', borderWidth: 1, borderColor: C.lineHi },
   btnText: { color: C.ink, fontWeight: '700', fontSize: 16 },
   tile: { flex: 1, backgroundColor: C.cardHi, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 10, minWidth: 96 },

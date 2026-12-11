@@ -23,7 +23,10 @@ export default function Me() {
   const top = Math.max(1, ...s.byMonth.map((m) => m.count));
   const species = lifeList(dives).length;
 
-  const wide = useColumnWidth() >= TWO_COLUMNS;
+  const col = useColumnWidth();
+  const wide = col >= TWO_COLUMNS;
+  // Two cards per row: the column less its 20 pt padding each side and the 12 pt gap.
+  const half = Math.floor((col - 40 - 12) / 2);
   return (
     <View style={{ flex: 1 }}>
       <TabBackdrop />
@@ -48,7 +51,7 @@ export default function Me() {
             <NavCard href="/me/stamps" title="Stamp passport" sub="Stamps from the dive centres you visit" />,
             <NavCard href="/gear" title="Gear" sub="Gear locker, kits, packing lists and service reminders" />,
             <NavCard href="/settings" title="Settings" sub="Themes, wallpapers, privacy and legal" />
-          ].map((card, i) => <View key={i} style={wide ? { width: '48.9%' } : undefined}>{card}</View>)}
+          ].map((card, i) => <View key={i} style={wide ? { width: half } : undefined}>{card}</View>)}
         </View>
 
         <Card>

@@ -4,7 +4,7 @@ import { BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, View } 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LegalBody } from '@/components/legal-body';
 import { Button, Muted, s as ui } from '@/components/ui';
-import { BrandLockup } from '@/components/logo';
+import { BrandLockup, useCoverStatusBar } from '@/components/logo';
 import { C, themed } from '@/constants/palette';
 import { getKv, setKv } from '@/lib/db';
 import { AGREEMENT_VERSION, DOCS, TITLES, type LegalDoc } from '@/lib/legal';
@@ -27,6 +27,7 @@ export function WelcomeGate() {
   useEffect(() => {
     getKv<number>(db, 'agreedVersion', 0).then((v) => setState(v >= AGREEMENT_VERSION ? 'done' : 'ask'));
   }, [db]);
+  useCoverStatusBar(state === 'ask');
   if (state !== 'ask') return null;
 
   const agree = async () => {

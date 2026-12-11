@@ -1,4 +1,6 @@
 import { Image } from 'expo-image';
+import { setStatusBarStyle } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 import { theme } from '@/constants/palette';
 
@@ -41,4 +43,18 @@ export function BrandLockup({ icon = 96, word = 64, onBand = false }: { icon?: n
       <Wordmark height={word} colour={wordmarkFor(onBand)} />
     </View>
   );
+}
+
+/**
+ * For full-screen covers (welcome, lock) on the page colour: dark status bar
+ * text on a light page. Set a moment after mounting, so it lands after the tab
+ * header's own setting for its band.
+ */
+export function useCoverStatusBar(active: boolean) {
+  useEffect(() => {
+    if (!active) return;
+    const style = theme().dark ? 'light' : 'dark';
+    const ids = [50, 400].map((ms) => setTimeout(() => setStatusBarStyle(style), ms));
+    return () => { ids.forEach(clearTimeout); setStatusBarStyle(theme().headerStatus); };
+  }, [active]);
 }
