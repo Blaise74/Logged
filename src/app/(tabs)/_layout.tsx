@@ -2,12 +2,15 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { Platform } from 'react-native';
 import { C } from '@/constants/palette';
 
+const IOS = Platform.OS === 'ios';
+
 export default function TabsLayout() {
   return (
-    <NativeTabs backgroundColor={C.nav} indicatorColor={C.tint} tintColor={C.navActive}
-      // On Android the selected icon sits on the tint pill; on iOS it sits on the bar itself.
-      iconColor={{ default: C.navText, selected: Platform.OS === 'android' ? C.tintText : C.navActive }}
-      labelStyle={{ default: { color: C.navText }, selected: { color: C.navActive } }}>
+    <NativeTabs backgroundColor={C.nav} indicatorColor={C.tint} tintColor={IOS ? C.cyan : C.navActive}
+      // Android draws the bar in the theme's nav colour, with the selected icon on the tint pill.
+      // iOS draws a glass bar that follows the page (light or dark), so it uses the page colours.
+      iconColor={{ default: IOS ? C.muted : C.navText, selected: IOS ? C.cyan : C.tintText }}
+      labelStyle={{ default: { color: IOS ? C.muted : C.navText }, selected: { color: IOS ? C.cyan : C.navActive } }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Log</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon src={require('@/assets/images/tabIcons/home.png')} renderingMode="template" />
