@@ -5,7 +5,7 @@ import { getKv, setKv } from './db';
 
 /** Solid backgrounds. All dark, so the light text keeps its contrast. */
 export const COLOURS = [
-  { id: 'ocean', name: 'Ocean', hex: '#061826' },
+  { id: 'ocean', name: 'Deep purple', hex: '#140538' },
   { id: 'midnight', name: 'Midnight', hex: '#05070c' },
   { id: 'teal', name: 'Deep teal', hex: '#04201f' },
   { id: 'abyss', name: 'Abyss', hex: '#120a24' },

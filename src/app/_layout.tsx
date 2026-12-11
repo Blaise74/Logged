@@ -53,7 +53,7 @@ function AppStack() {
   const { appearance } = useAppearance();
   return (
           <Stack screenLayout={({ children, route }) => <WithBackdrop wide={FULL_WIDTH.has(route.name)}>{children}</WithBackdrop>} screenOptions={{ headerStyle: { backgroundColor: baseOf(appearance) }, headerTintColor: C.text, contentStyle: { backgroundColor: 'transparent' }, headerBackButtonDisplayMode: 'minimal', statusBarStyle: currentTheme().dark ? 'light' : 'dark' }}>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Logbook', statusBarStyle: currentTheme().dark || currentTheme().header === 'band' ? 'light' : 'dark' }} />
+            <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Logbook', statusBarStyle: currentTheme().headerStatus }} />
             <Stack.Screen name="dive/[id]" options={{ title: '' }} />
             <Stack.Screen name="dive/after/[id]" options={{ title: '' }} />
             <Stack.Screen name="dive/share/[id]" options={{ title: '' }} />

@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -21,6 +22,9 @@ function Swatch({ a, name, on, onPress }: { a: Appearance; name: string; on: boo
   );
 }
 
+/** The wordmark colours, for the small theme pictures. */
+const WORD = { lime: '#DBFC04', purple: '#270A71', white: '#FFFFFF' } as const;
+
 /** A small picture of a theme: its page, header and a card. */
 function ThemeCard({ t, on, onPress }: { t: Theme; on: boolean; onPress: () => void }) {
   const p = t.p;
@@ -28,8 +32,8 @@ function ThemeCard({ t, on, onPress }: { t: Theme; on: boolean; onPress: () => v
     <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`${t.name}: ${t.blurb}`} style={[st.cell, { width: '22%', minWidth: 0 }]}>
       <View style={[st.swatch, { backgroundColor: p.ground, alignItems: 'stretch', justifyContent: 'flex-start' }, on && st.on]}>
         <View style={{ height: 40, backgroundColor: t.header === 'band' ? p.headerBg : 'transparent', borderBottomLeftRadius: 10, borderBottomRightRadius: 10, padding: 8, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-          <View style={{ width: 14, height: 14, borderRadius: 4, backgroundColor: '#1a7fa6' }} />
-          <Text style={{ color: p.headerText, fontWeight: '800', fontSize: 13 }}>logged</Text>
+          <Image source={require('@/assets/images/icon.png')} style={{ width: 14, height: 14, borderRadius: 4 }} />
+          <Text style={{ color: WORD[t.wordmark], fontWeight: '800', fontSize: 13 }}>logged</Text>
         </View>
         <View style={{ margin: 8, height: 22, borderRadius: 6, backgroundColor: p.card, borderWidth: 1, borderColor: p.line }} />
         <View style={{ marginHorizontal: 8, height: 22, borderRadius: 6, backgroundColor: p.card, borderWidth: 1, borderColor: p.line }} />

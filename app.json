@@ -125,12 +125,12 @@
           }
         ]
       },
-      "buildNumber": "21",
+      "buildNumber": "22",
       "usesAppleSignIn": true
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0f5a80",
+        "backgroundColor": "#270A71",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -152,7 +152,7 @@
           "apiKey": ""
         }
       },
-      "versionCode": 21
+      "versionCode": 22
     },
     "web": {
       "output": "server",
@@ -163,9 +163,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#061826",
+          "backgroundColor": "#270A71",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 140
+          "imageWidth": 140,
+          "dark": {
+            "backgroundColor": "#140538",
+            "image": "./assets/images/splash-icon.png"
+          }
         }
       ],
       "expo-sqlite",

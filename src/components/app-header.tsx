@@ -1,12 +1,20 @@
 import { useCallback, type ReactNode } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
+import { Image } from 'expo-image';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
-import { LoggedMark } from '@/components/logo';
 import { C, theme } from '@/constants/palette';
 import { useDives } from '@/lib/use-dives';
+
+const ICON = require('@/assets/images/icon.png');
+/** The wordmark, trimmed to 407 x 192, in the colour each header needs. */
+const WORDMARK = {
+  lime: require('@/assets/images/wordmark-lime.png'),
+  purple: require('@/assets/images/wordmark-purple.png'),
+  white: require('@/assets/images/wordmark-white.png'),
+} as const;
 
 /** Total time underwater as "87 h 30". */
 function hours(sec: number) {
@@ -16,11 +24,11 @@ function hours(sec: number) {
 
 function Stat({ value, label, flex }: { value: string; label: string; flex?: number }) {
   const t = theme();
-  const num = <Text style={{ color: C.headerNum, fontSize: t.header === 'open' ? 32 : 28, fontWeight: '700', fontVariant: ['tabular-nums'], letterSpacing: -0.5 }}>{value}</Text>;
+  const num = <Text style={{ color: C.headerNum, fontSize: t.header === 'open' ? 32 : 20, fontWeight: '700', fontVariant: ['tabular-nums'], letterSpacing: -0.3 }}>{value}</Text>;
   const lab = <Text style={{ color: C.headerLabel, fontSize: 14, fontWeight: '600' }}>{label}</Text>;
   if (t.header === 'open') return <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>{num}{lab}</View>;
   return (
-    <View style={{ flex, minHeight: 46, borderRadius: 14, backgroundColor: C.headerPill, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center' }}>
+    <View style={{ flex, borderRadius: 12, backgroundColor: C.headerPill, paddingVertical: 6, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center' }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexShrink: 1 }}>{num}{lab}</View>
     </View>
   );
@@ -39,30 +47,30 @@ export function TabHeader({ title, actions }: { title: string; actions?: ReactNo
   const count = `${dives.length}`;
   const label = dives.length === 1 ? 'dive' : 'dives';
   const band = t.header === 'band';
-  const big = t.header === 'open' ? 56 : band ? 52 : 48;
-  // Light status bar text over the blue band; other screens use the theme's own.
+  // Status bar text over the band (dark on Zest's lime, light on the others); other screens use the theme's own.
+  const status = t.headerStatus;
   useFocusEffect(useCallback(() => {
     if (!band) return;
     // A frame later, so it lands after the app-wide default is set.
-    const id = requestAnimationFrame(() => setStatusBarStyle('light'));
+    const id = requestAnimationFrame(() => setStatusBarStyle(status));
     return () => { cancelAnimationFrame(id); setStatusBarStyle(theme().dark ? 'light' : 'dark'); };
-  }, [band]));
+  }, [band, status]));
 
   return (
     <View>
       <View accessible accessibilityRole="header" accessibilityLabel={`Logged. ${count} ${label}, ${hours(total).replace(' h ', ' hours ')} minutes underwater`}
         style={{
-          paddingTop: insets.top + 6, paddingHorizontal: 20, paddingBottom: band ? 18 : 0, gap: band ? 14 : 12,
-          backgroundColor: C.headerBg, borderBottomLeftRadius: band ? 30 : 0, borderBottomRightRadius: band ? 30 : 0, overflow: 'hidden',
+          paddingTop: insets.top + 6, paddingHorizontal: 20, paddingBottom: band ? 14 : 0, gap: 10,
+          backgroundColor: C.headerBg, borderBottomLeftRadius: band ? 24 : 0, borderBottomRightRadius: band ? 24 : 0, overflow: 'hidden',
         }}>
         {band && (
           <Svg width={420} height={220} viewBox="0 0 390 200" style={{ position: 'absolute', left: 0, top: insets.top - 40 }} pointerEvents="none">
-            <Path d="M-20 30 L40 30 L70 150 L190 140 L230 175 L330 40 L420 40" fill="none" stroke="rgba(255,255,255,0.13)" strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" />
+            <Path d="M-20 30 L40 30 L70 150 L190 140 L230 175 L330 40 L420 40" fill="none" stroke={status === 'dark' ? 'rgba(39,10,113,0.08)' : 'rgba(255,255,255,0.1)'} strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" />
           </Svg>
         )}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <LoggedMark size={big} />
-          <Text style={{ color: C.headerText, fontSize: Math.round(big * 0.8), fontWeight: '800', letterSpacing: -1, lineHeight: Math.round(big * 0.95) }}>logged</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Image source={ICON} style={{ width: 34, height: 34, borderRadius: 9 }} accessibilityIgnoresInvertColors />
+          <Image source={WORDMARK[t.wordmark]} style={{ height: 32, width: Math.round(32 * 407 / 192) }} contentFit="contain" accessibilityLabel="logged" />
         </View>
         {t.header === 'plain' ? (
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>

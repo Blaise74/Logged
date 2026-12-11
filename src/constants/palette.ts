@@ -2,7 +2,8 @@ import Storage from 'expo-sqlite/kv-store';
 import { Appearance } from 'react-native';
 
 /**
- * Logged colours. There are four themes; Shallows is the default.
+ * Logged colours. There are four themes; Night Dive is the default. A saved theme
+ * that has been retired (Daylight, Lagoon) falls back to Night Dive.
  * `C` always holds the current theme's colours. Screens read it while they
  * render, and stylesheets made at load time are wrapped in `themed()`, so a
  * theme change only needs the app to redraw (see ThemedRoot in _layout).
@@ -26,6 +27,10 @@ export type Palette = {
   coral: string;
   sand: string;
   nav: string;
+  /** Tab bar labels and icons that are not selected. */
+  navText: string;
+  /** The selected tab's label (and icon on iOS), on the tab bar colour. */
+  navActive: string;
   /** Text and icons on top of an accent (cyan, coral or sand) fill. */
   ink: string;
   /** A pale accent fill for chips, badges and the selected tab. */
@@ -39,7 +44,7 @@ export type Palette = {
   headerPill: string;
 };
 
-export type ThemeId = 'shallows' | 'daylight' | 'lagoon' | 'deep';
+export type ThemeId = 'nightdive' | 'zest' | 'shallows' | 'deep';
 
 export type Theme = {
   id: ThemeId;
@@ -49,65 +54,60 @@ export type Theme = {
   dark: boolean;
   /** band: a coloured header with rounded corners; plain: no band, stat chips; open: no band, a line above big stats. */
   header: 'band' | 'plain' | 'open';
+  /** Which wordmark image sits in the header. */
+  wordmark: 'lime' | 'purple' | 'white';
+  /** Status bar text over the header: dark only on a light header. */
+  headerStatus: 'light' | 'dark';
   p: Palette;
 };
 
-const LIGHT = {
-  card: '#FFFFFF',
-  cardHi: '#E6EFF3',
-  lineHi: '#BCCED9',
-  solid: '#FFFFFF',
-  text: '#0B2233',
-  muted: '#526879',
-  soft: '#3E5463',
-  cyan: '#0A6F94',
-  coral: '#B8462A',
-  sand: '#8A5A00',
-  nav: '#FFFFFF',
-  ink: '#FFFFFF',
-  tint: '#DFF0F6',
-  tintText: '#08597A',
+const PURPLE = '#270A71';
+const LIME = '#DBFC04';
+const CORAL = '#FC5658';
+
+/** Night Dive and Zest share their pages; only the header and tab bar differ. */
+const LILAC_PAGES = {
+  ground: '#F5F2FC', bg: '#F5F2FC', card: '#FFFFFF', cardHi: '#E6E0F7', line: '#E6E0F7', lineHi: '#CFC5EE', solid: '#FFFFFF',
+  text: '#1B0A4A', muted: '#5E5585', soft: '#3C3068', cyan: PURPLE, coral: CORAL, sand: '#8A5A00', ink: '#FFFFFF',
 };
 
 export const THEMES: Theme[] = [
   {
-    id: 'shallows', name: 'Shallows', blurb: 'Bold blue header, light pages', dark: false, header: 'band',
+    id: 'nightdive', name: 'Night Dive', blurb: 'Deep purple header, lime highlights', dark: false, header: 'band', wordmark: 'lime', headerStatus: 'light',
     p: {
-      ...LIGHT, ground: '#F6F9FB', bg: '#F6F9FB', line: '#DDE7ED',
-      headerBg: '#0F6A8E', headerText: '#FFFFFF', headerNum: '#FFFFFF', headerLabel: '#D6EEF6', headerPill: 'rgba(255,255,255,0.14)',
+      ...LILAC_PAGES, nav: PURPLE, navText: '#E6E0F7', navActive: LIME, tint: LIME, tintText: PURPLE,
+      headerBg: PURPLE, headerText: '#E6E0F7', headerNum: LIME, headerLabel: '#E6E0F7', headerPill: '#3A1A92',
     },
   },
   {
-    id: 'daylight', name: 'Daylight', blurb: 'Light all over', dark: false, header: 'plain',
+    id: 'zest', name: 'Zest', blurb: 'Lime header, purple highlights', dark: false, header: 'band', wordmark: 'purple', headerStatus: 'dark',
     p: {
-      ...LIGHT, ground: '#F4F8FA', bg: '#F4F8FA', line: '#DCE6EC',
-      headerBg: 'transparent', headerText: '#0B2233', headerNum: '#08597A', headerLabel: '#08597A', headerPill: '#DFF0F6',
+      ...LILAC_PAGES, ground: '#FFFFFF', bg: '#FFFFFF', nav: '#FFFFFF', navText: '#4A4170', navActive: PURPLE, tint: PURPLE, tintText: LIME,
+      headerBg: LIME, headerText: '#E6E0F7', headerNum: LIME, headerLabel: '#E6E0F7', headerPill: PURPLE,
     },
   },
   {
-    id: 'lagoon', name: 'Lagoon', blurb: 'Mid-tone ocean blue', dark: true, header: 'open',
+    // Was Shallows: the id stays so a saved choice still works.
+    id: 'shallows', name: 'Ocean', blurb: 'Blue header, light pages', dark: false, header: 'band', wordmark: 'white', headerStatus: 'light',
     p: {
-      ground: '#17607F', bg: '#17607F', card: '#226E8F', cardHi: '#2C7C9E', line: '#3A86A6', lineHi: '#5A9EBB', solid: '#1B6888',
-      text: '#FFFFFF', muted: '#CFE6F0', soft: '#E0F0F6', cyan: '#8EEBF2', coral: '#FF9C80', sand: '#F5C451', nav: '#0F4F6B',
-      ink: '#0B2233', tint: '#8EEBF2', tintText: '#0B2233',
-      headerBg: 'transparent', headerText: '#FFFFFF', headerNum: '#8EEBF2', headerLabel: '#E0F0F6', headerPill: 'rgba(255,255,255,0.22)',
+      ground: '#F3F6F9', bg: '#F3F6F9', card: '#FFFFFF', cardHi: '#DCE9EF', line: '#DCE9EF', lineHi: '#BCCED9', solid: '#FFFFFF',
+      text: '#0E1B26', muted: '#55697A', soft: '#324250', cyan: '#156A8C', coral: CORAL, sand: '#8A5A00', ink: '#FFFFFF',
+      nav: '#FFFFFF', navText: '#55697A', navActive: '#156A8C', tint: '#DCE9EF', tintText: '#156A8C',
+      headerBg: '#156A8C', headerText: '#DCE9EF', headerNum: '#FFFFFF', headerLabel: '#DCE9EF', headerPill: '#2F7FA0',
     },
   },
   {
-    id: 'deep', name: 'Deep', blurb: 'The original dark look, with wallpapers and photos', dark: true, header: 'open',
+    id: 'deep', name: 'Deep', blurb: 'Dark all over', dark: true, header: 'band', wordmark: 'lime', headerStatus: 'light',
     p: {
-      ground: '#061826', bg: '#061826',
-      // Cards are nearly solid, so text stays readable over busy wallpapers and photos.
-      card: 'rgba(10, 34, 50, 0.9)', cardHi: 'rgba(26, 60, 82, 0.92)',
-      line: 'rgba(110, 190, 235, 0.22)', lineHi: 'rgba(110, 190, 235, 0.38)', solid: '#0c2638',
-      text: '#e8f4f8', muted: '#8fb3c4', soft: '#c7dde6', cyan: '#4fd6e0', coral: '#ff7a59', sand: '#f4c86a', nav: '#081f30',
-      ink: '#061826', tint: 'rgba(79, 214, 224, 0.16)', tintText: '#4fd6e0',
-      headerBg: 'transparent', headerText: '#FFFFFF', headerNum: '#4fd6e0', headerLabel: '#c7dde6', headerPill: 'rgba(110, 190, 235, 0.3)',
+      ground: '#140538', bg: '#140538', card: '#1E0A52', cardHi: '#2E1180', line: '#2E1180', lineHi: '#4A2AA8', solid: '#1E0A52',
+      text: '#F5F2FC', muted: '#B9AEDF', soft: '#D7CEEE', cyan: LIME, coral: CORAL, sand: '#F4C86A', ink: PURPLE,
+      nav: PURPLE, navText: '#E6E0F7', navActive: LIME, tint: LIME, tintText: PURPLE,
+      headerBg: PURPLE, headerText: '#E6E0F7', headerNum: LIME, headerLabel: '#E6E0F7', headerPill: '#3A1A92',
     },
   },
 ];
 
-export const DEFAULT_THEME: ThemeId = 'shallows';
+export const DEFAULT_THEME: ThemeId = 'nightdive';
 const KEY = 'logged.theme';
 
 const find = (id: string | null | undefined) => THEMES.find((t) => t.id === id) ?? THEMES.find((t) => t.id === DEFAULT_THEME)!;
